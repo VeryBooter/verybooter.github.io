@@ -236,6 +236,21 @@ function renderDetail(project) {
     } catch {}
   }
 }
+function projectRoom(id) {
+  return (
+    {
+      voxelcraft: "projects",
+      drawing: "gallery",
+      hackathon: "art",
+      games: "art",
+      house: "art",
+      sailbot: "work",
+      kichua: "work",
+      rocket: "work",
+      drone: "work",
+    }[id] || "gallery"
+  );
+}
 function openProject(id, { fromRoute = false } = {}) {
   if (id === "drawing") {
     openArtwork("drawing");
@@ -303,13 +318,10 @@ function applyRoute() {
     visitSpace(room, true);
     return;
   }
-  if (scene?.space) {
-    scene.openSpace("cabinet");
-    $("#space-panel").hidden = true;
-    document.body.dataset.space = "gallery";
-  }
   const project = projectFromHash(location.hash);
   if (project) {
+    if (scene?.space !== projectRoom(project.id))
+      visitSpace(projectRoom(project.id), true);
     openProject(project.id, { fromRoute: true, animate: false });
   } else if (["transition", "detail"].includes(controller.state))
     controller.back();
@@ -767,14 +779,16 @@ $("#collection-range").textContent = `01 — ${projects.length}`;
 applyPreferences();
 $("#year").textContent = new Date().getFullYear();
 document.body.dataset.location = "courtyard";
+const requestedRoom = /^#room\/([a-z-]+)$/.exec(location.hash)?.[1];
 const initialRoom = allSpaces.find(
-  (space) => `#room/${space.id}` === location.hash,
+  (space) =>
+    space.id ===
+    ({ cabinet: "projects", bellefield: "desk" }[requestedRoom] ||
+      requestedRoom),
 )?.id;
 const initialProject = projectFromHash(location.hash);
 if (initialProject && collection === "personal")
   location.replace(`/#project/${initialProject.id}`);
-if (initialProject)
-  openProject(initialProject.id, { fromRoute: true, animate: false });
 
 try {
   const { GalleryScene } = await import("./scene.js");
@@ -818,7 +832,10 @@ try {
 }
 // The opening is sealed for safekeeping. Start directly on the courtyard.
 if (initialRoom) visitSpace(initialRoom, true);
-else if (collection === "personal") visitSpace("library", true);
+else if (initialProject) {
+  visitSpace(projectRoom(initialProject.id), true);
+  openProject(initialProject.id, { fromRoute: true });
+} else if (collection === "personal") visitSpace("library", true);
 if (!initialProject && !initialRoom && collection === "career") {
   entrance.hidden = true;
   setEntranceInert(false);

@@ -155,3 +155,19 @@ test("Proposals finishes its camera turn in less than 700ms", async ({
   await page.locator("#slide-next").click();
   await expect(page.locator("#slide-count")).toHaveText("2 / 2");
 });
+
+test("old room links and direct project links land in their replacement displays", async ({
+  page,
+}) => {
+  await ready(page, "/#room/bellefield");
+  await expect(page.locator("#space-title")).toHaveText("Game Development");
+  await ready(page, "/#room/cabinet");
+  await expect(page.locator("#space-title")).toHaveText("Personal Projects");
+  await page.goto("about:blank");
+  await ready(page, "/#project/voxelcraft");
+  await expect(page.locator("#project-dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  expect(await page.evaluate(() => galleryDiagnostics().space)).toBe(
+    "projects",
+  );
+});
