@@ -166,9 +166,7 @@ export class GalleryScene {
     this.wallHeading.position.set(-10.6, 8.25, -32.65);
     this.wallHeading.scale.setScalar(0.011);
     this.scene.add(this.wallHeading);
-    this.roadSign = new CSS3DObject(
-      document.createElement("div"),
-    );
+    this.roadSign = new CSS3DObject(document.createElement("div"));
     this.roadSign.position.set(-7.7, 3.4, -0.8);
     this.roadSign.scale.setScalar(0.012);
     this.scene.add(this.roadSign);
@@ -343,9 +341,20 @@ export class GalleryScene {
           this.spaceRoots.get(this.space),
           true,
         )[0]?.object;
-        while (hit && !hit.userData.destination && !hit.userData.exhibitTitle)
+        while (
+          hit &&
+          !hit.userData.destination &&
+          !hit.userData.exhibitTitle &&
+          !hit.userData.projectId &&
+          !hit.userData.artwork
+        )
           hit = hit.parent;
-        if (hit?.userData.destination)
+        if (hit?.userData.projectId) {
+          hit.userData.action?.();
+          this.onSelect?.(hit.userData.projectId);
+        } else if (hit?.userData.artwork)
+          this.onSpaceObject?.(hit.userData.exhibitTitle, hit.userData.artwork);
+        else if (hit?.userData.destination)
           this.onVisitSpace?.(hit.userData.destination);
         else if (hit) {
           hit.userData.action?.();
@@ -415,6 +424,7 @@ export class GalleryScene {
     }
     for (const [key, root] of this.spaceRoots)
       root.visible = key === this.space;
+    this.roomArrival = performance.now();
     this.spaceAngle = 0;
     this.viewTransition = null;
     this.spaceApproach = null;
@@ -431,7 +441,11 @@ export class GalleryScene {
   inspectSpaceObject(index) {
     const item = this.spaceObjects()[index];
     item?.userData.action?.();
-    if (item) this.onSpaceObject?.(item.userData.exhibitTitle);
+    if (item?.userData.projectId) this.onSelect?.(item.userData.projectId);
+    else if (item?.userData.destination)
+      this.onVisitSpace?.(item.userData.destination);
+    else if (item)
+      this.onSpaceObject?.(item.userData.exhibitTitle, item.userData.artwork);
   }
   approachBenedum() {
     const door = this.spaceRoots
@@ -440,7 +454,8 @@ export class GalleryScene {
     if (door) door.rotation.y = Math.PI / 2;
     this.spaceApproach = {
       start: performance.now(),
-      position: this.camera.position.clone(),
+      position: new T.Vector3(120, 8, 22),
+      stage: "benedum-reveal",
     };
   }
   setView(view, animate = true) {
@@ -956,8 +971,7 @@ export class GalleryScene {
     );
     this.roofControls.visible = this.entryProgress < 0.55;
     this.pedimentName.visible = this.roofControls.visible;
-    this.wallIndex.visible =
-      this.entryProgress > 0.99 && this.view === "cabinet";
+    this.wallIndex.visible = false;
     this.wallHeading.visible = this.wallIndex.visible && !this.mobile;
     this.roadSign.visible = this.entryProgress < 0.2;
     this.futureBoard.visible =
@@ -1016,6 +1030,28 @@ export class GalleryScene {
         target: [120, this.space === "bellefield" ? 5 : 3, -4],
         fov: innerWidth < 600 ? 76 : outdoor ? 53 : 66,
       };
+      if (
+        [
+          "projects",
+          "gallery",
+          "museum",
+          "work",
+          "art",
+          "desk",
+          "optics",
+        ].includes(this.space) &&
+        innerWidth >= 600
+      ) {
+        pose = {
+          position: [
+            120 + Math.sin(this.spaceAngle) * 8,
+            4.6,
+            Math.cos(this.spaceAngle) * 8,
+          ],
+          target: [120, 3.7, -4],
+          fov: 60,
+        };
+      }
       if (this.space === "cinema" && innerWidth >= 600) {
         pose = {
           position: [120 + Math.sin(this.spaceAngle) * 5, 2.6, 3.8],
@@ -1023,18 +1059,57 @@ export class GalleryScene {
           fov: 53,
         };
       }
+      const benedumMass = this.spaceRoots
+        .get("benedum")
+        ?.getObjectByName("benedum-building-mass");
+      if (benedumMass && !this.spaceApproach) {
+        benedumMass.scale.y = 1;
+        benedumMass.position.y = benedumMass.userData.baseY;
+      }
       if (this.spaceApproach) {
         const t = T.MathUtils.smoothstep(
-          (now - this.spaceApproach.start) / 600,
+          (now - this.spaceApproach.start) / 640,
           0,
           1,
         );
+        if (benedumMass) {
+          const reveal = 0.1 + 0.9 * T.MathUtils.smoothstep(t, 0, 0.25);
+          benedumMass.scale.y = reveal;
+          benedumMass.position.y = benedumMass.userData.baseY * reveal;
+        }
         pose.position = this.spaceApproach.position
           .clone()
-          .lerp(new T.Vector3(120, 2.2, 1.8), t)
+          .lerp(
+            new T.Vector3(120, 3.1, -0.2),
+            T.MathUtils.smoothstep(t, 0.25, 1),
+          )
           .toArray();
-        pose.target = [120, 2, -3];
+        pose.target = [
+          120,
+          T.MathUtils.lerp(5, 3.1, T.MathUtils.smoothstep(t, 0.25, 0.8)),
+          -3,
+        ];
+        this.spaceApproach.stage =
+          t < 0.25
+            ? "benedum-reveal"
+            : t < 0.85
+              ? "zooming-to-third-floor"
+              : "entering-third-floor";
       }
+    }
+    if (
+      this.space &&
+      !this.spaceApproach &&
+      this.preferences.motion &&
+      this.roomArrival
+    ) {
+      const arrival = T.MathUtils.smoothstep(
+        (now - this.roomArrival) / 600,
+        0,
+        1,
+      );
+      pose.position[2] += (1 - arrival) * 6;
+      if (arrival === 1) this.roomArrival = null;
     }
     this.camera.fov = pose.fov;
     this.camera.updateProjectionMatrix();
@@ -1061,7 +1136,7 @@ export class GalleryScene {
       this.camera.updateProjectionMatrix();
       if (t === 1) this.viewTransition = null;
     }
-    this.collection.cabinet.visible = !this.space;
+    this.collection.cabinet.visible = false; // Retired cabinet and attendants are preserved offstage.
     this.room.visible = !this.space;
     if (this.space) {
       this.wallIndex.visible = false;
@@ -1073,7 +1148,7 @@ export class GalleryScene {
       this.roofControls.visible = false;
       this.pedimentName.visible = false;
     }
-    this.room.userData.portrait.visible = this.entryProgress > 0.9;
+    this.room.userData.portrait.visible = false;
     const target = this.open ? 1 : 0;
     const previousDoorAngle = this.doorAngle;
     this.doorAngle = this.preferences.motion

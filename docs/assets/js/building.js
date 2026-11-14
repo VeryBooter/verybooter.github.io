@@ -160,7 +160,7 @@ export function buildBuilding(
   box(bulletin, 5.9, 7, 0.06, "cream", [0, 0, 0.12]);
   for (const x of [-2.8, 2.8])
     for (const y of [-3.3, 3.3]) sphere(bulletin, 0.055, "brass", [x, y, 0.2]);
-  building.add(bulletin);
+  // Bulletin display retired; the image gallery now holds the artwork.
   building.add(portrait);
   box(portrait, 3.2, 4.1, 0.12, "green");
   ornateFrame(portrait, 3.5, 4.4);

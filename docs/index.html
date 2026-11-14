@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#eee9df" />
     <meta
       name="description"
-      content="Kevin Li's cabinet of curiosities. An interactive gallery of engineering, software, design, and everyday discoveries."
+      content="Kevin Li's House of Curiosities. An interactive gallery of engineering, software, design, and everyday discoveries."
     />
     <title>Kevin Li</title>
     <link rel="icon" type="image/svg+xml" href="/assets/images/logo.svg" />
@@ -182,7 +182,7 @@
           ><span>SCROLL TO EXPLORE</span><span aria-hidden="true">↓</span></a
         >
         <p class="scene-caption">
-          A cabinet of curiosities, always in progress.
+          A house of curiosities, always in progress.
         </p>
       </section>
       <section
@@ -223,7 +223,7 @@
             A living collection. Project stories are editable template content.
           </p>
         </aside>
-        <aside id="future-board" aria-label="Projected presentation">
+        <aside id="future-board" aria-label="Proposals">
           <div class="projection-slide" aria-live="polite">
             <img
               id="projected-slide"
@@ -235,7 +235,7 @@
           <div
             class="projection-controls"
             role="group"
-            aria-label="Presentation controls"
+            aria-label="Proposal controls"
           >
             <button id="slide-previous" aria-label="Previous slide">←</button>
             <button
@@ -392,21 +392,19 @@
       <button id="skip-entrance">Skip entrance →</button>
     </div>
     <nav id="room-navigation" aria-label="Explore the house">
-      <button data-room-view="cabinet" aria-pressed="false">Cabinet</button>
+      <button data-room-view="cabinet" aria-pressed="false">Personal Projects</button>
       <button data-room-view="presentation" aria-pressed="false">
-        Presentation ↻
-      </button>
-      <button data-room-view="bulletin" aria-pressed="false">
-        Bulletin board
+        Proposals ↻
       </button>
       <button id="open-map">House map</button>
       <button id="visit-courtyard">Outside</button>
-      <a id="other-collection" href="/personal-website/">Personal collection ↗</a>
+
     </nav>
     <aside id="space-panel" hidden>
       <p class="eyebrow">EXPLORE THE HOUSE</p>
       <h2 id="space-title"></h2>
       <p id="space-note"></p>
+      <div id="room-destinations"></div>
       <div class="space-turn">
         <button id="space-left" aria-label="Look left">←</button
         ><span>Look around</span
@@ -448,7 +446,10 @@
       <h2 id="map-title">Find your way.</h2>
       <p id="map-location" aria-live="polite">You are in the gallery.</p>
       <div id="map-rooms" class="map-rooms"></div>
+      <section id="map-preview" hidden><img id="map-preview-image" alt=""/><h3 id="map-preview-title"></h3><p id="map-preview-note"></p><button id="map-enter">Enter this room →</button></section>
     </dialog>
+    <p id="room-motto">Everything has a story.</p>
+    <dialog id="artwork-dialog" aria-label="Artwork viewer"><img id="artwork-image" alt=""/><p>Click anywhere or press Escape to close.</p></dialog>
     <noscript
       ><div class="noscript">
         This interactive collection uses JavaScript. You can still read the

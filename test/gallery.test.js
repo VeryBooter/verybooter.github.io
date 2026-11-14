@@ -16,7 +16,7 @@ test("every catalogue entry has a distinct, nonempty 3D model and stable route",
       `${project.id} has geometry`,
     );
     assert.ok(project.description && project.summary);
-    assert.equal(project.placeholder, true);
+    assert.equal(project.placeholder, false);
   }
   for (const hash of [
     "#project/unknown",

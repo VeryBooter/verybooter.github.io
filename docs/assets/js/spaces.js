@@ -1,3 +1,4 @@
+import { buildProfessionalRoom } from "./professional-rooms.js";
 import { buildAttendant } from "./attendants.js";
 import * as T from "three";
 import { box, cylinder, sphere, mesh } from "./models.js";
@@ -128,6 +129,40 @@ function painting(root, x, y, z, index = 0) {
   return g;
 }
 function shell(root, outdoor = false) {
+  const professional = [
+    "projects",
+    "gallery",
+    "museum",
+    "work",
+    "art",
+    "desk",
+    "optics",
+  ].some((id) => root.name === `space-${id}`);
+  if (professional) {
+    box(root, 23, 0.2, 24, colored("#b7b5ae"), [0, -0.2, 0]);
+    box(root, 23, 0.18, 24, colored("#d6d4cc"), [0, 8, 0]);
+    box(root, 23, 8, 0.2, colored("#243f45"), [0, 3.8, -8]);
+    for (const x of [-11.5, 11.5])
+      box(root, 0.2, 8, 18, colored("#e4dfd3"), [x, 3.8, 1]);
+    for (const x of [-8, -4, 0, 4, 8])
+      box(root, 0.025, 0.01, 20, colored("#8c9693"), [x, -0.09, 0]);
+    for (const z of [-4, 0, 4, 8])
+      box(root, 23, 0.01, 0.025, colored("#8c9693"), [0, -0.09, z]);
+    for (const x of [-7, 0, 7]) {
+      box(root, 0.08, 0.12, 12, "black", [x, 7.7, -1]);
+      for (const z of [-5, -1, 3]) {
+        cylinder(root, 0.16, 0.2, 0.3, "black", [x, 7.4, z]);
+        mesh(
+          root,
+          new T.CircleGeometry(0.13, 16),
+          new T.MeshBasicMaterial({ color: "#fff1cb" }),
+          [x, 7.24, z],
+          [-Math.PI / 2, 0, 0],
+        );
+      }
+    }
+    return;
+  }
   const theatre = root.name === "space-cinema";
   const wall = theatre ? colored("#332c35") : "edge";
   box(
@@ -160,7 +195,7 @@ function shell(root, outdoor = false) {
     }
   }
   const door = box(root, 1.7, 3, 0.2, "green", [-9.3, 1.4, -7.7]);
-  door.userData.destination = "cabinet";
+  door.userData.destination = "gallery";
   label(root, "GALLERY ←", [-9.3, 3.2, -7.5], 1.8);
 }
 function kitchen(root) {
@@ -724,7 +759,11 @@ function campus(root, bellefield = false) {
     const w = bellefield ? 8 - section * 1.5 : 12,
       h = bellefield ? 4 : 12,
       y = bellefield ? 2 + section * 4 : 6;
-    box(root, w, h, 5, bellefield ? "wood" : "stone", [0, y, -3]);
+    const mass = box(root, w, h, 5, bellefield ? "wood" : "stone", [0, y, -3]);
+    if (!bellefield) {
+      mass.name = "benedum-building-mass";
+      mass.userData.baseY = y;
+    }
     for (let f = 0; f < (bellefield ? 4 : floors); f++)
       for (let col = 0; col < 8; col++)
         box(root, 0.48, 0.65, 0.05, "blue", [
@@ -738,6 +777,9 @@ function campus(root, bellefield = false) {
   door.name = "campus-entry";
   door.userData.destination = bellefield ? "library" : "sailbot";
   if (!bellefield) {
+    const thirdFloor = box(root, 2.4, 0.9, 0.09, "brass", [0, 3.1, -0.36]);
+    thirdFloor.name = "third-floor-sailbot-window";
+    thirdFloor.userData.destination = "sailbot";
     for (const x of [-1.45, 1.45]) box(root, 0.15, 3, 3, "edge", [x, 1.6, 0.8]);
     box(root, 3, 0.15, 3, "stone", [0, 3.1, 0.8]);
     label(root, "SAILBOT →", [0, 2.1, -0.35], 1.8);
@@ -752,7 +794,7 @@ function campus(root, bellefield = false) {
   );
   label(
     root,
-    bellefield ? "COMPUTING & INFORMATION" : "ENTER → SAILBOT WORKSHOP",
+    bellefield ? "COMPUTING & INFORMATION" : "THIRD FLOOR → SAILBOT",
     [0, 0.6, 2.3],
     5,
   );
@@ -764,21 +806,22 @@ export function buildSpace(id) {
   root.position.x = 120;
   const outdoor = ["garden", "farmland", "benedum", "bellefield"].includes(id);
   shell(root, outdoor);
-  ({
-    kitchen,
-    library,
-    workshop,
-    museum,
-    optics,
-    garden,
-    farmland: (r) => garden(r, true),
-    cinema,
-    music,
-    closet,
-    benedum: (r) => campus(r),
-    bellefield: (r) => campus(r, true),
-    sailbot: (r) => workshop(r, true),
-  })[id]?.(root);
+  if (!buildProfessionalRoom(id, root))
+    ({
+      kitchen,
+      library,
+      workshop,
+      concepts: museum,
+      optics,
+      garden,
+      farmland: (r) => garden(r, true),
+      cinema,
+      music,
+      closet,
+      benedum: (r) => campus(r),
+      bellefield: (r) => campus(r, true),
+      sailbot: (r) => workshop(r, true),
+    })[id]?.(root);
   return root;
 }
 export function animateSpace(root, now, delta, motion) {

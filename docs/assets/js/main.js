@@ -14,12 +14,6 @@ const collection = location.pathname.startsWith("/personal-website")
   : "career";
 const spaces = roomsForCollection(collection);
 document.body.dataset.collection = collection;
-const collectionLink = $("#other-collection");
-collectionLink.href = collection === "personal" ? "/" : "/personal-website/";
-collectionLink.textContent =
-  collection === "personal"
-    ? "House of Curiosities ↗"
-    : "Personal collection ↗";
 if (collection === "personal") {
   document.title = "Kevin Li · Personal collection";
   $("#open-map").textContent = "Personal rooms";
@@ -27,11 +21,10 @@ if (collection === "personal") {
   $("#house-map .eyebrow").textContent = "ARTS, HOME & EVERYDAY LIFE";
 }
 function routeToRoomCollection(id) {
-  const destination = collectionForRoom(id);
-  if (destination === collection) return false;
-  location.replace(
-    `${destination === "personal" ? "/personal-website/" : "/"}#room/${id}`,
-  );
+  // Public navigation must never lead into the direct-URL personal warehouse.
+  if (collectionForRoom(id) === collection) return false;
+  $("#scene-status").textContent = "That room is not part of this collection.";
+  history.replaceState(null, "", location.pathname);
   return true;
 }
 mountProjector();
@@ -148,11 +141,7 @@ function showLabel(id) {
     label.textContent = `${getProject(id).number} / ${getProject(id).title}`;
 }
 function openStory(project) {
-  dialog.dataset.presentation = ["voxelcraft", "sailbot", "kichua"].includes(
-    project.id,
-  )
-    ? attendant
-    : "standard";
+  dialog.dataset.presentation = "standard";
   $("#exhibit-actions").hidden = true;
   scene?.reset();
   renderDetail(project);
@@ -247,39 +236,59 @@ function renderDetail(project) {
     } catch {}
   }
 }
-function openProject(id, { fromRoute = false, animate = true } = {}) {
+function openProject(id, { fromRoute = false } = {}) {
+  if (id === "drawing") {
+    openArtwork("drawing");
+    return;
+  }
   const project = getProject(id);
   if (!project) return;
-  if (scene?.space) scene.openSpace("cabinet");
-  $("#space-panel").hidden = true;
-  document.body.dataset.space = "gallery";
-  scene?.setView("cabinet", false);
-  document.body.dataset.roomView = "cabinet";
-  finishEntrance();
-  clearTimeout(actionTimer);
-  $("#exhibit-actions").hidden = true;
-  directStory = fromRoute && !animate;
-  if (dialog.open) dialog.close();
-  if (controller.state !== "transition")
-    previousFocus = document.activeElement?.matches("[data-project]")
-      ? document.activeElement
-      : document.querySelector(`[data-project="${id}"]`);
-  if (!["lamp", "satellite", "drawing"].includes(id)) {
-    cabinetOpen = true;
-    updateDoors();
-  }
-  setLocationProgress(1);
-  updateScroll();
-  if (!fromRoute && project.presentation !== "effect") {
+  previousFocus = document.activeElement;
+  directStory = true;
+  if (!fromRoute) {
     history.pushState({ galleryProject: true }, "", `#project/${id}`);
     routeOwned = true;
-  } else routeOwned = false;
-  controller.select(
-    id,
-    animate && preferences.motion && !fallback,
-    project.duration,
-  );
+  }
+  controller.select(id, false, 180);
 }
+function openArtwork(id) {
+  const source =
+    id === "portrait"
+      ? new URL(
+          "../images/Fuller-black-hair-in-oil-portrait.png",
+          import.meta.url,
+        ).href
+      : new URL("../images/face-drawing.svg", import.meta.url).href;
+  $("#artwork-image").src = source;
+  $("#artwork-image").alt =
+    id === "portrait" ? "Portrait of Kevin Li" : "Face drawing";
+  if (!$("#artwork-dialog").open) $("#artwork-dialog").showModal();
+}
+let suppressArtworkClick = false;
+document.addEventListener(
+  "pointerdown",
+  (event) => {
+    suppressArtworkClick = false;
+    if ($("#artwork-dialog").open) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      $("#artwork-dialog").close();
+      suppressArtworkClick = true;
+    }
+  },
+  true,
+);
+document.addEventListener(
+  "click",
+  (event) => {
+    if (suppressArtworkClick) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressArtworkClick = false;
+    }
+  },
+  true,
+);
 function closeProject() {
   controller.back();
   if (routeOwned && projectFromHash(location.hash)) {
@@ -330,7 +339,12 @@ $("#skip-transition").addEventListener("click", () => controller.finish());
 $("#cancel-transition").addEventListener("click", closeProject);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    if (controller.state === "transition" || !$("#exhibit-actions").hidden)
+    document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+    if (
+      controller.state === "detail" ||
+      controller.state === "transition" ||
+      !$("#exhibit-actions").hidden
+    )
       closeProject();
     $("#atmosphere").classList.remove("open");
     $(".settings-toggle").setAttribute("aria-expanded", "false");
@@ -460,13 +474,14 @@ function arriveInside() {
   $("#doors").focus({ preventScroll: true });
 }
 function enterGallery() {
-  setLocationProgress(1);
-  updateScroll();
-  scene?.setProgress(1);
-  if (scene) document.body.dataset.location = "entering";
+  visitSpace("gallery");
 }
 $("#enter-room").addEventListener("click", enterGallery);
 function changeRoomView(view) {
+  if (view === "cabinet") {
+    visitSpace("projects");
+    return;
+  }
   $("#film-video").pause();
   scene?.openSpace("cabinet");
   $("#space-panel").hidden = true;
@@ -512,7 +527,14 @@ $("#visit-courtyard").addEventListener("click", () => {
 $("#open-map").addEventListener("click", () => $("#house-map").showModal());
 $("#close-map").addEventListener("click", () => $("#house-map").close());
 let travelTimer;
-function visitSpace(id, fromRoute = false) {
+function visitSpace(id, fromRoute = false, throughBenedum = false) {
+  if (id === "cabinet") id = "projects";
+  if (id === "bellefield") id = "desk";
+  if (id === "sailbot" && !throughBenedum) {
+    visitSpace("benedum", fromRoute);
+    enterSailbot();
+    return;
+  }
   if (!allSpaces.some((space) => space.id === id) || routeToRoomCollection(id))
     return;
   clearTimeout(travelTimer);
@@ -542,6 +564,18 @@ function visitSpace(id, fromRoute = false) {
   $("#music-keys").hidden = id !== "music";
   $("#enter-sailbot").hidden = id !== "benedum";
   $("#space-links").replaceChildren();
+  $("#room-destinations").replaceChildren();
+  for (const child of spaces.filter((room) => room.parent === id)) {
+    const button = document.createElement("button");
+    const image = document.createElement("img");
+    image.src = roomImage(child.id);
+    image.alt = child.title;
+    const title = document.createElement("span");
+    title.textContent = child.title;
+    button.append(image, title);
+    button.addEventListener("click", () => visitSpace(child.id));
+    $("#room-destinations").append(button);
+  }
   if (id === "sailbot")
     for (const link of getProject("sailbot").links) {
       const a = document.createElement("a");
@@ -561,23 +595,37 @@ function visitSpace(id, fromRoute = false) {
 function enterSailbot() {
   scene?.approachBenedum();
   travelTimer = setTimeout(
-    () => visitSpace("sailbot"),
-    preferences.motion ? 650 : 0,
+    () => visitSpace("sailbot", false, true),
+    preferences.motion ? 660 : 0,
   );
 }
 $("#enter-sailbot").addEventListener("click", enterSailbot);
-for (const space of spaces) {
+let previewRoom = null;
+const roomImage = (id) =>
+  new URL(`../images/rooms/${id}.png`, import.meta.url).href;
+for (const space of spaces.filter((room) => !room.parent)) {
   const button = document.createElement("button");
   button.dataset.space = space.id;
-  button.dataset.zone = space.zone;
+  const image = document.createElement("img");
+  image.src = roomImage(space.id);
+  image.alt = space.title;
   const title = document.createElement("strong");
   title.textContent = space.title;
-  const note = document.createElement("small");
-  note.textContent = space.note;
-  button.append(title, note);
-  button.addEventListener("click", () => visitSpace(space.id));
+  button.append(image, title);
+  button.addEventListener("click", () => {
+    previewRoom = space.id;
+    $("#map-preview").hidden = false;
+    $("#map-preview-image").src = roomImage(space.id);
+    $("#map-preview-image").alt = space.title;
+    $("#map-preview-title").textContent = space.title;
+    $("#map-preview-note").textContent = space.note;
+    $("#map-enter").focus();
+  });
   $("#map-rooms").append(button);
 }
+$("#map-enter").addEventListener("click", () => {
+  if (previewRoom) visitSpace(previewRoom);
+});
 $("#space-left").addEventListener("click", () => {
   if (scene) scene.spaceAngle = Math.max(-0.6, scene.spaceAngle - 0.25);
 });
@@ -736,7 +784,8 @@ try {
       scene?.space === "benedum" && id === "sailbot"
         ? enterSailbot()
         : visitSpace(id),
-    onSpaceObject: (name) => {
+    onSpaceObject: (name, artwork) => {
+      if (artwork) openArtwork(artwork);
       $("#space-object-name").textContent = name;
     },
     onHover: showLabel,
@@ -788,6 +837,15 @@ window.galleryDiagnostics = () => ({
     ? "crescent-moon"
     : "radiant-sun",
   cameraRotation: scene?.camera.rotation.toArray().slice(0, 3),
+  cameraPosition: scene?.camera.position.toArray(),
+  viewAnimating: !!scene?.viewTransition,
+  renderStudy: scene?.spaceRoots.get(scene.space)?.userData.renderUniforms
+    ?.uMode.value,
+  bigButton: !!scene?.spaceRoots
+    .get("projects")
+    ?.getObjectByName("big-project-button"),
+  artworkDuration: 220,
+  sailbotTravel: scene?.spaceApproach?.stage || null,
   entranceEnabled: OPENING_ENABLED,
   entranceDuration: OPENING_ENABLED ? 450 : 0,
   exhibitDuration: Math.max(...projects.map((project) => project.duration)),
