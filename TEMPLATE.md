@@ -165,13 +165,3 @@ The house no longer uses three stacked scrolling sections. Room buttons and the 
 The exterior camera faces the facade straight on without pitch, yaw, or roll. The sky uses a radiant sun with rays in light mode and a crescent moon in dark mode.
 
 `npm run build` produces the main entry and `dist/personal-website/index.html`, sharing the same hashed assets. The existing GitHub Pages workflow deploys both addresses in one artifact. The room split is defined in `space-catalogue.js`.
-
-## November 14 curation revision
-
-The public room map shows Gallery, Personal Projects, Museum, Light Room, Benedum Hall, Game Development, and SailBot. Workshop is in the personal warehouse. Museum contains Concepts, Work (SailBot, Kichua, SOAR, Drone), and Art (Merry-Men, Indie Game, House), with Cinema below Art. Lens Dwellers remains playable on the cinema screen. The gallery's final image arrangement awaits the owner's new reference.
-
-The personal warehouse remains directly addressable, but the public app has no link or redirect to it, including from old workshop URLs. This is separation of navigation, not authentication.
-
-The cabinet and attendant selection are retired from the public experience. VoxelCraft uses a large button on a podium; museum project plinths also have buttons. Bulletin Board is removed. The global room heading reads Everything has a story. Proposals replaces Presentation, with a 650 ms camera turn. Artwork opens in 220 ms and closes on any click or Escape; Escape also closes project dialogs, the map, and settings.
-
-Map cards use captured room images in `docs/assets/images/rooms/`. A card selects an image preview; Enter changes rooms with a 600 ms approach. SailBot uses a 660 ms sequence: Benedum reveal, third-floor zoom, then room entry. The Light Room provides live wave interference, gravitational-lensing visualization, and a Julia fractal. These are rendering studies, not validated physics simulations.

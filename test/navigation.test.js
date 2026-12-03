@@ -84,8 +84,10 @@ test("all twelve exhibits remain usable without WebGL and restore focus", async 
       continue;
     }
     if (project.presentation === "display") {
-      assert.equal($("#artwork-dialog").open, true);
-      $("#artwork-dialog").close();
+      assert.equal($("#exhibit-actions").hidden, false);
+      assert.equal($("#project-dialog").open, false);
+      assert.equal($("#end-exhibit").hidden, true);
+      $("#close-inspection").click();
       await new Promise((resolve) => setTimeout(resolve, 10));
       continue;
     }
@@ -100,7 +102,7 @@ test("all twelve exhibits remain usable without WebGL and restore focus", async 
     assert.equal($("#project-dialog").open, true);
     assert.equal($("#detail-title").textContent, project.title);
     assert.equal(w.location.hash, `#project/${project.id}`);
-    assert.equal($("#placeholder-label").hidden, true);
+    assert.equal($("#placeholder-label").hidden, false);
     assert.equal($("#detail-links").children.length, project.links.length);
     $("#project-dialog").dispatchEvent(
       new w.Event("cancel", { cancelable: true }),

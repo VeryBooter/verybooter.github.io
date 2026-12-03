@@ -1,35 +1,8 @@
 export const spaces = [
   {
-    id: "gallery",
+    id: "cabinet",
     title: "Gallery",
-    note: "A collection of images",
-    zone: "arts",
-  },
-  {
-    id: "concepts",
-    title: "Concepts",
-    note: "Objects, machines and speculative designs",
-    zone: "making",
-    parent: "museum",
-  },
-  {
-    id: "work",
-    title: "Work",
-    note: "SailBot · Kichua · SOAR · Drone",
-    zone: "work",
-    parent: "museum",
-  },
-  {
-    id: "art",
-    title: "Art & Collaboration",
-    note: "Merry-Men · Indie Game · House · Cinema",
-    zone: "arts",
-    parent: "museum",
-  },
-  {
-    id: "projects",
-    title: "Personal Projects",
-    note: "VoxelCraft · a world built from blocks",
+    note: "Cabinet, portrait, architecture & presentation",
     zone: "home",
   },
   {
@@ -76,7 +49,6 @@ export const spaces = [
   },
   {
     id: "cinema",
-    parent: "art",
     title: "Cinema",
     note: "Lens Dwellers & a small stage",
     zone: "arts",
@@ -100,9 +72,9 @@ export const spaces = [
     zone: "work",
   },
   {
-    id: "desk",
-    title: "Game Development",
-    note: "At my desk, making games",
+    id: "bellefield",
+    title: "Bellefield · Pitt SCI",
+    note: "A tower for computing & information",
     zone: "work",
   },
   {
@@ -115,16 +87,12 @@ export const spaces = [
 
 // The two collections share models but have disjoint room navigation.
 export const careerRoomIds = [
-  "projects",
-  "gallery",
+  "cabinet",
+  "workshop",
   "museum",
-  "concepts",
-  "work",
-  "art",
-  "cinema",
   "optics",
   "benedum",
-  "desk",
+  "bellefield",
   "sailbot",
 ];
 export function collectionForRoom(id) {

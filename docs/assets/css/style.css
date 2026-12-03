@@ -2372,37 +2372,3 @@ body:not(.no-webgl) .intro-copy { left: 18%; width: 23%; color: #263c30; }
 #projected-slide-caption { margin: 0; padding: 10px 16px; font: 18px/1.5 "DM Sans",sans-serif; color: #263c30; background: #f5efdf; user-select: text; }
 @media(max-width:1000px) { body:not(.no-webgl) .intro-copy { left: 12px; width: 40%; } }
 @media(max-width:600px) { body:not(.no-webgl) .intro-copy { width: 46%; } }
-/* Curated public experience: legacy cabinet controls remain offstage. */
-.collection-index, .gallery-heading, .attendant-options, #doors { display: none !important; }
-#room-motto { position:fixed; top:76px; left:50%; transform:translateX(-50%); margin:0; z-index:24; font:italic 25px 'DM Serif Display',serif; color:#244036; padding:6px 22px; background:#f7f1e6ed; border-radius:20px; white-space:nowrap; pointer-events:auto;user-select:text; }
-body:not([data-location='interior']) #room-motto { display:none; }
-#space-panel { top:132px; max-height:calc(100dvh - 160px); }
-#map-rooms { grid-template-columns:repeat(3,1fr); background:none; border:0; padding:0; gap:14px; }
-#map-rooms button { padding:0; overflow:hidden; border:1px solid #c4b590; background:#faf6eb; box-shadow:none; text-align:left; }
-#map-rooms button::after { display:none; }
-#map-rooms img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; }
-#map-rooms strong { display:block; padding:12px; }
-#map-preview { margin-top:24px; border-top:1px solid #c4b590; padding-top:22px; }
-#map-preview-image { width:100%; max-height:38vh; object-fit:cover; border-radius:8px; }
-#map-enter { background:#264b3e; color:#fff7e6; border:0; border-radius:6px; padding:14px 24px; }
-#room-destinations { display:grid; gap:12px; margin:16px 0; }
-#room-destinations button { padding:0; overflow:hidden; border:1px solid #ad9d7a; border-radius:6px; background:#fff9ed; color:#274437; }
-#room-destinations img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; }
-#room-destinations span { display:block; padding:8px; }
-#artwork-dialog { padding:18px; border:0; background:#f6f0e3; max-width:92vw; max-height:92vh; cursor:zoom-out; }
-#artwork-dialog img { display:block; max-width:85vw; max-height:78vh; object-fit:contain; animation:art-reveal 220ms ease-out both; }
-#artwork-dialog p { text-align:center; font-size:13px; color:#38483c; margin:12px 0 0; }
-@keyframes art-reveal { from { opacity:0;transform:scale(.92); } to { opacity:1;transform:scale(1); } }
-#project-dialog[open] { animation:art-reveal 180ms ease-out both; }
-@media(prefers-reduced-motion:reduce) { #artwork-dialog img,#project-dialog[open] { animation:none; } }
-@media(max-width:600px) { #map-rooms {grid-template-columns:repeat(2,1fr);} #room-motto {top:65px;font-size:20px;} #space-panel {top:110px;max-height:36vh;} }
-
-body.no-webgl .collection-index { display:block!important; overflow:auto; max-height:calc(100vh - 140px); }
-@media(max-width:600px) {
- #space-panel {top:auto;bottom:12px;left:12px;width:calc(100% - 24px);max-height:30vh;padding:12px;}
- #space-panel > .eyebrow {display:none;}
- #space-panel h2 {margin:0 0 6px;}
- #space-panel #space-note {margin:0 0 8px;font-size:12px;}
- #room-destinations {grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;}
- #room-destinations span {font-size:10px;padding:6px 3px;}
-}

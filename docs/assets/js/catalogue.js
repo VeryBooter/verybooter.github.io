@@ -1,26 +1,4 @@
 // This is the single editable source for the collection. Add verified links here.
-const exhibitDescriptions = {
-  sailbot:
-    "Autonomous sailing brings navigation, sensing, and control together on the water. Explore the Pitt SailBot repository and website for project documentation.",
-  rocket:
-    "A rocketry exhibit, represented by a launch vehicle and a propulsion study.",
-  house:
-    "A collaborative design exhibit, presented as a blueprint that develops into a constructed space.",
-  drone: "An aerial robotics concept, represented by a quadrotor model.",
-  voxelcraft:
-    "A voxel-based world built from blocks. Explore the source code and rendering work in the VoxelCraft repository.",
-  hackathon:
-    "Merry-Men is presented with the collaborative projects in the museum's Art section.",
-  games:
-    "An indie-game collaboration, presented alongside Merry-Men and House in the museum's Art section.",
-  kichua: "A language-research exhibit in the museum's Work section.",
-  drawing:
-    "A face study in line. Click anywhere or press Escape to close the artwork.",
-  photography: "Photography and the practice of noticing everyday details.",
-  lamp: "A study of light and everyday objects.",
-  cooking: "A quiet moment with a warm drink.",
-  satellite: "A study of satellite navigation and signals.",
-};
 export const projects = [
   [
     "sailbot",
@@ -123,7 +101,7 @@ export const projects = [
   ],
   [
     "games",
-    "Indie Game",
+    "Game Development Club",
     "Making worlds together",
     "Software",
     "A place to turn play into something you make.",
@@ -149,11 +127,11 @@ export const projects = [
     subtitle,
     category,
     summary,
-    description: exhibitDescriptions[id] || description,
+    description,
     animation,
-    duration: id === "drawing" ? 220 : 650,
+    duration: 750,
     number: id === "kichua" ? "R" : String(index + 1).padStart(2, "0"),
-    placeholder: false,
+    placeholder: true,
     links:
       id === "sailbot"
         ? [

@@ -14,6 +14,12 @@ const collection = location.pathname.startsWith("/personal-website")
   : "career";
 const spaces = roomsForCollection(collection);
 document.body.dataset.collection = collection;
+const collectionLink = $("#other-collection");
+collectionLink.href = collection === "personal" ? "/" : "/personal-website/";
+collectionLink.textContent =
+  collection === "personal"
+    ? "House of Curiosities ↗"
+    : "Personal collection ↗";
 if (collection === "personal") {
   document.title = "Kevin Li · Personal collection";
   $("#open-map").textContent = "Personal rooms";
@@ -21,10 +27,11 @@ if (collection === "personal") {
   $("#house-map .eyebrow").textContent = "ARTS, HOME & EVERYDAY LIFE";
 }
 function routeToRoomCollection(id) {
-  // Public navigation must never lead into the direct-URL personal warehouse.
-  if (collectionForRoom(id) === collection) return false;
-  $("#scene-status").textContent = "That room is not part of this collection.";
-  history.replaceState(null, "", location.pathname);
+  const destination = collectionForRoom(id);
+  if (destination === collection) return false;
+  location.replace(
+    `${destination === "personal" ? "/personal-website/" : "/"}#room/${id}`,
+  );
   return true;
 }
 mountProjector();
@@ -141,7 +148,11 @@ function showLabel(id) {
     label.textContent = `${getProject(id).number} / ${getProject(id).title}`;
 }
 function openStory(project) {
-  dialog.dataset.presentation = "standard";
+  dialog.dataset.presentation = ["voxelcraft", "sailbot", "kichua"].includes(
+    project.id,
+  )
+    ? attendant
+    : "standard";
   $("#exhibit-actions").hidden = true;
   scene?.reset();
   renderDetail(project);
@@ -236,74 +247,39 @@ function renderDetail(project) {
     } catch {}
   }
 }
-function projectRoom(id) {
-  return (
-    {
-      voxelcraft: "projects",
-      drawing: "gallery",
-      hackathon: "art",
-      games: "art",
-      house: "art",
-      sailbot: "work",
-      kichua: "work",
-      rocket: "work",
-      drone: "work",
-    }[id] || "gallery"
-  );
-}
-function openProject(id, { fromRoute = false } = {}) {
-  if (id === "drawing") {
-    openArtwork("drawing");
-    return;
-  }
+function openProject(id, { fromRoute = false, animate = true } = {}) {
   const project = getProject(id);
   if (!project) return;
-  previousFocus = document.activeElement;
-  directStory = true;
-  if (!fromRoute) {
+  if (scene?.space) scene.openSpace("cabinet");
+  $("#space-panel").hidden = true;
+  document.body.dataset.space = "gallery";
+  scene?.setView("cabinet", false);
+  document.body.dataset.roomView = "cabinet";
+  finishEntrance();
+  clearTimeout(actionTimer);
+  $("#exhibit-actions").hidden = true;
+  directStory = fromRoute && !animate;
+  if (dialog.open) dialog.close();
+  if (controller.state !== "transition")
+    previousFocus = document.activeElement?.matches("[data-project]")
+      ? document.activeElement
+      : document.querySelector(`[data-project="${id}"]`);
+  if (!["lamp", "satellite", "drawing"].includes(id)) {
+    cabinetOpen = true;
+    updateDoors();
+  }
+  setLocationProgress(1);
+  updateScroll();
+  if (!fromRoute && project.presentation !== "effect") {
     history.pushState({ galleryProject: true }, "", `#project/${id}`);
     routeOwned = true;
-  }
-  controller.select(id, false, 180);
+  } else routeOwned = false;
+  controller.select(
+    id,
+    animate && preferences.motion && !fallback,
+    project.duration,
+  );
 }
-function openArtwork(id) {
-  const source =
-    id === "portrait"
-      ? new URL(
-          "../images/Fuller-black-hair-in-oil-portrait.png",
-          import.meta.url,
-        ).href
-      : new URL("../images/face-drawing.svg", import.meta.url).href;
-  $("#artwork-image").src = source;
-  $("#artwork-image").alt =
-    id === "portrait" ? "Portrait of Kevin Li" : "Face drawing";
-  if (!$("#artwork-dialog").open) $("#artwork-dialog").showModal();
-}
-let suppressArtworkClick = false;
-document.addEventListener(
-  "pointerdown",
-  (event) => {
-    suppressArtworkClick = false;
-    if ($("#artwork-dialog").open) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      $("#artwork-dialog").close();
-      suppressArtworkClick = true;
-    }
-  },
-  true,
-);
-document.addEventListener(
-  "click",
-  (event) => {
-    if (suppressArtworkClick) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      suppressArtworkClick = false;
-    }
-  },
-  true,
-);
 function closeProject() {
   controller.back();
   if (routeOwned && projectFromHash(location.hash)) {
@@ -318,10 +294,13 @@ function applyRoute() {
     visitSpace(room, true);
     return;
   }
+  if (scene?.space) {
+    scene.openSpace("cabinet");
+    $("#space-panel").hidden = true;
+    document.body.dataset.space = "gallery";
+  }
   const project = projectFromHash(location.hash);
   if (project) {
-    if (scene?.space !== projectRoom(project.id))
-      visitSpace(projectRoom(project.id), true);
     openProject(project.id, { fromRoute: true, animate: false });
   } else if (["transition", "detail"].includes(controller.state))
     controller.back();
@@ -351,12 +330,7 @@ $("#skip-transition").addEventListener("click", () => controller.finish());
 $("#cancel-transition").addEventListener("click", closeProject);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    document.querySelectorAll("dialog[open]").forEach((d) => d.close());
-    if (
-      controller.state === "detail" ||
-      controller.state === "transition" ||
-      !$("#exhibit-actions").hidden
-    )
+    if (controller.state === "transition" || !$("#exhibit-actions").hidden)
       closeProject();
     $("#atmosphere").classList.remove("open");
     $(".settings-toggle").setAttribute("aria-expanded", "false");
@@ -486,14 +460,13 @@ function arriveInside() {
   $("#doors").focus({ preventScroll: true });
 }
 function enterGallery() {
-  visitSpace("gallery");
+  setLocationProgress(1);
+  updateScroll();
+  scene?.setProgress(1);
+  if (scene) document.body.dataset.location = "entering";
 }
 $("#enter-room").addEventListener("click", enterGallery);
 function changeRoomView(view) {
-  if (view === "cabinet") {
-    visitSpace("projects");
-    return;
-  }
   $("#film-video").pause();
   scene?.openSpace("cabinet");
   $("#space-panel").hidden = true;
@@ -539,14 +512,7 @@ $("#visit-courtyard").addEventListener("click", () => {
 $("#open-map").addEventListener("click", () => $("#house-map").showModal());
 $("#close-map").addEventListener("click", () => $("#house-map").close());
 let travelTimer;
-function visitSpace(id, fromRoute = false, throughBenedum = false) {
-  if (id === "cabinet") id = "projects";
-  if (id === "bellefield") id = "desk";
-  if (id === "sailbot" && !throughBenedum) {
-    visitSpace("benedum", fromRoute);
-    enterSailbot();
-    return;
-  }
+function visitSpace(id, fromRoute = false) {
   if (!allSpaces.some((space) => space.id === id) || routeToRoomCollection(id))
     return;
   clearTimeout(travelTimer);
@@ -576,18 +542,6 @@ function visitSpace(id, fromRoute = false, throughBenedum = false) {
   $("#music-keys").hidden = id !== "music";
   $("#enter-sailbot").hidden = id !== "benedum";
   $("#space-links").replaceChildren();
-  $("#room-destinations").replaceChildren();
-  for (const child of spaces.filter((room) => room.parent === id)) {
-    const button = document.createElement("button");
-    const image = document.createElement("img");
-    image.src = roomImage(child.id);
-    image.alt = child.title;
-    const title = document.createElement("span");
-    title.textContent = child.title;
-    button.append(image, title);
-    button.addEventListener("click", () => visitSpace(child.id));
-    $("#room-destinations").append(button);
-  }
   if (id === "sailbot")
     for (const link of getProject("sailbot").links) {
       const a = document.createElement("a");
@@ -607,37 +561,23 @@ function visitSpace(id, fromRoute = false, throughBenedum = false) {
 function enterSailbot() {
   scene?.approachBenedum();
   travelTimer = setTimeout(
-    () => visitSpace("sailbot", false, true),
-    preferences.motion ? 660 : 0,
+    () => visitSpace("sailbot"),
+    preferences.motion ? 650 : 0,
   );
 }
 $("#enter-sailbot").addEventListener("click", enterSailbot);
-let previewRoom = null;
-const roomImage = (id) =>
-  new URL(`../images/rooms/${id}.png`, import.meta.url).href;
-for (const space of spaces.filter((room) => !room.parent)) {
+for (const space of spaces) {
   const button = document.createElement("button");
   button.dataset.space = space.id;
-  const image = document.createElement("img");
-  image.src = roomImage(space.id);
-  image.alt = space.title;
+  button.dataset.zone = space.zone;
   const title = document.createElement("strong");
   title.textContent = space.title;
-  button.append(image, title);
-  button.addEventListener("click", () => {
-    previewRoom = space.id;
-    $("#map-preview").hidden = false;
-    $("#map-preview-image").src = roomImage(space.id);
-    $("#map-preview-image").alt = space.title;
-    $("#map-preview-title").textContent = space.title;
-    $("#map-preview-note").textContent = space.note;
-    $("#map-enter").focus();
-  });
+  const note = document.createElement("small");
+  note.textContent = space.note;
+  button.append(title, note);
+  button.addEventListener("click", () => visitSpace(space.id));
   $("#map-rooms").append(button);
 }
-$("#map-enter").addEventListener("click", () => {
-  if (previewRoom) visitSpace(previewRoom);
-});
 $("#space-left").addEventListener("click", () => {
   if (scene) scene.spaceAngle = Math.max(-0.6, scene.spaceAngle - 0.25);
 });
@@ -779,16 +719,14 @@ $("#collection-range").textContent = `01 — ${projects.length}`;
 applyPreferences();
 $("#year").textContent = new Date().getFullYear();
 document.body.dataset.location = "courtyard";
-const requestedRoom = /^#room\/([a-z-]+)$/.exec(location.hash)?.[1];
 const initialRoom = allSpaces.find(
-  (space) =>
-    space.id ===
-    ({ cabinet: "projects", bellefield: "desk" }[requestedRoom] ||
-      requestedRoom),
+  (space) => `#room/${space.id}` === location.hash,
 )?.id;
 const initialProject = projectFromHash(location.hash);
 if (initialProject && collection === "personal")
   location.replace(`/#project/${initialProject.id}`);
+if (initialProject)
+  openProject(initialProject.id, { fromRoute: true, animate: false });
 
 try {
   const { GalleryScene } = await import("./scene.js");
@@ -798,8 +736,7 @@ try {
       scene?.space === "benedum" && id === "sailbot"
         ? enterSailbot()
         : visitSpace(id),
-    onSpaceObject: (name, artwork) => {
-      if (artwork) openArtwork(artwork);
+    onSpaceObject: (name) => {
       $("#space-object-name").textContent = name;
     },
     onHover: showLabel,
@@ -832,10 +769,7 @@ try {
 }
 // The opening is sealed for safekeeping. Start directly on the courtyard.
 if (initialRoom) visitSpace(initialRoom, true);
-else if (initialProject) {
-  visitSpace(projectRoom(initialProject.id), true);
-  openProject(initialProject.id, { fromRoute: true });
-} else if (collection === "personal") visitSpace("library", true);
+else if (collection === "personal") visitSpace("library", true);
 if (!initialProject && !initialRoom && collection === "career") {
   entrance.hidden = true;
   setEntranceInert(false);
@@ -854,15 +788,6 @@ window.galleryDiagnostics = () => ({
     ? "crescent-moon"
     : "radiant-sun",
   cameraRotation: scene?.camera.rotation.toArray().slice(0, 3),
-  cameraPosition: scene?.camera.position.toArray(),
-  viewAnimating: !!scene?.viewTransition,
-  renderStudy: scene?.spaceRoots.get(scene.space)?.userData.renderUniforms
-    ?.uMode.value,
-  bigButton: !!scene?.spaceRoots
-    .get("projects")
-    ?.getObjectByName("big-project-button"),
-  artworkDuration: 220,
-  sailbotTravel: scene?.spaceApproach?.stage || null,
   entranceEnabled: OPENING_ENABLED,
   entranceDuration: OPENING_ENABLED ? 450 : 0,
   exhibitDuration: Math.max(...projects.map((project) => project.duration)),
