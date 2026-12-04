@@ -1,20 +1,11 @@
 import * as T from "three";
-import { createMirrorCapture } from "./mirror-capture.js";
-// A shallow convex mirror gives a wide room view rather than just the cabinet's top.
+import { createPlanarMirror } from "./planar-mirror.js";
 export function buildInteriorFeatures(scene) {
   const frame = new T.Group();
   frame.position.set(3.3, 6.9, -31.5);
-  frame.rotation.x = 0.08;
   scene.add(frame);
-  const mirror = new T.Mesh(
-    new T.SphereGeometry(1, 48, 24),
-    new T.MeshBasicMaterial({
-      color: 0xf0f4f2,
-      reflectivity: 1,
-      combine: T.MixOperation,
-    }),
-  );
-  mirror.scale.set(2.4, 1.4, 0.7);
+  const mirror = createPlanarMirror(new T.CircleGeometry(1, 96));
+  mirror.scale.set(2.4, 1.4, 1);
   mirror.name = "gallery-wall-mirror";
   frame.add(mirror);
   const brass = new T.MeshStandardMaterial({
@@ -44,7 +35,6 @@ export function buildInteriorFeatures(scene) {
     ),
   );
   mirror.userData.frame = frame;
-  Object.assign(mirror.userData, createMirrorCapture(scene, frame, mirror));
   return mirror;
 }
 

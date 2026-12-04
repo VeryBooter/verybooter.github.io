@@ -3,7 +3,7 @@ const blend = (a, b, t) =>
 const ease = (t) => t * t * (3 - 2 * t);
 
 // The middle segment passes through the physical doorway before the camera turns toward the shelf.
-export function cameraPose(progress, compact, motion = true, narrow = false) {
+export function cameraPose(progress, compact, motion = true, narrow = false, galleryView = false) {
   const p = motion
     ? Math.max(0, Math.min(1, progress))
     : progress > 0.3
@@ -30,9 +30,9 @@ export function cameraPose(progress, compact, motion = true, narrow = false) {
     },
     {
       p: 1,
-      position: compact ? [2.5, 5.4, -9] : [7, 5.2, -9],
-      target: compact ? [-2.2, 5.4, -27] : [1.5, 4.5, -27],
-      fov: compact ? 62 : 38,
+      position: galleryView ? (compact ? [0, 5.4, -9] : [0, 4.9, -14]) : (compact ? [2.5, 5.4, -9] : [7, 5.2, -9]),
+      target: galleryView ? [0, 4.5, -32] : (compact ? [-2.2, 5.4, -27] : [1.5, 4.5, -27]),
+      fov: galleryView ? (narrow ? 76 : compact ? 64 : 58) : (compact ? 62 : 38),
     },
   ];
   const index = stops.findIndex((stop, i) => i > 0 && p <= stop.p);

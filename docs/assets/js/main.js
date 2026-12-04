@@ -8,13 +8,49 @@ import { projects, getProject, projectFromHash } from "./catalogue.js";
 import { GalleryController } from "./controller.js";
 import { safeRead, safeWrite, readPreferences } from "./preferences.js";
 
+import { mapTerrain, mapLandmark } from "./map-art.js";
+import { enablePanelDrag } from "./panel-drag.js";
 const $ = (selector) => document.querySelector(selector);
+const dragHandle = document.createElement("div");
+dragHandle.className = "panel-drag-handle";
+dragHandle.textContent = "Move panel";
+$(".collection-index").prepend(dragHandle);
+enablePanelDrag($(".collection-index"), dragHandle);
+const topNavigation = $("#room-navigation");
+topNavigation.prepend($("#roof-about"), document.querySelector('.nav-pair a[href="#gallery"]'));
+topNavigation.append($("#sky-phase"));
+const layoutButton = document.createElement("button");
+layoutButton.id = "open-sailbot-layout";
+layoutButton.textContent = "Lab layout";
+layoutButton.hidden = true;
+topNavigation.insertBefore(layoutButton, $("#sky-phase"));
+layoutButton.addEventListener("click", () => $("#sailbot-layout").showModal());
+topNavigation.append($("#render-controls"));
+$("#roof-about").textContent = "General Info ▾";
+document.querySelector('#room-navigation a[href="#gallery"]').innerHTML = 'Gallery ▾<span class="nav-count" hidden></span>';
+function toggleNavigationMenu(id, trigger) {
+  const menu = $(id);
+  const wasOpen = menu.open;
+  for (const other of document.querySelectorAll("#general-info, #gallery-menu"))
+    other.close();
+  if (wasOpen) return;
+  const bounds = trigger.getBoundingClientRect();
+  menu.style.left = Math.min(bounds.left, innerWidth - 290) + "px";
+  menu.style.top = bounds.bottom + 10 + "px";
+  menu.show();
+}
+document.addEventListener("click", (event) => {
+  if (event.target.closest("#general-info, #gallery-menu, #roof-about, #room-navigation a")) return;
+  $("#general-info").close();
+  $("#gallery-menu").close();
+});
 const collection = location.pathname.startsWith("/personal-website")
   ? "personal"
   : "career";
 const spaces = roomsForCollection(collection);
 document.body.dataset.collection = collection;
 const collectionLink = $("#other-collection");
+collectionLink.hidden = collection === "career";
 collectionLink.href = collection === "personal" ? "/" : "/personal-website/";
 collectionLink.textContent =
   collection === "personal"
@@ -364,7 +400,9 @@ function applyPreferences() {
     "aria-label",
     preferences.theme === "dark" ? "Switch to sunlight" : "Switch to moonlight",
   );
-  $("#sky-phase span").textContent = preferences.theme === "dark" ? "☾" : "☀";
+  $("#sky-phase span").innerHTML = preferences.theme === "dark"
+    ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 25A13 13 0 0 1 13 3a12 12 0 1 0 11 22Z"/></svg>'
+    : '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6"/><path d="M16 1v5m0 20v5M1 16h5m20 0h5M5 5l4 4m14 14 4 4M5 27l4-4M23 9l4-4"/></svg>';
   $("#motion").textContent = preferences.motion ? "On" : "Off";
   $("#motion").setAttribute("aria-pressed", String(preferences.motion));
   scene?.setPreferences(preferences);
@@ -414,8 +452,7 @@ reduced.addEventListener("change", (e) => {
   }
 });
 $(".settings-toggle").addEventListener("click", () => {
-  const open = $("#atmosphere").classList.toggle("open");
-  $(".settings-toggle").setAttribute("aria-expanded", String(open));
+  $("#sky-phase").click();
 });
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#atmosphere,.settings-toggle")) {
@@ -467,6 +504,9 @@ function enterGallery() {
 }
 $("#enter-room").addEventListener("click", enterGallery);
 function changeRoomView(view) {
+  layoutButton.hidden = true;
+  $("#render-controls").hidden = true;
+  $("#gallery-menu").close();
   $("#film-video").pause();
   scene?.openSpace("cabinet");
   $("#space-panel").hidden = true;
@@ -497,6 +537,9 @@ for (const link of document.querySelectorAll('a[href="#contact"]'))
     $("#visit-courtyard").click();
   });
 $("#visit-courtyard").addEventListener("click", () => {
+  layoutButton.hidden = true;
+  $("#render-controls").hidden = true;
+  scene?.beginExit();
   document
     .querySelectorAll("button[data-room-view]")
     .forEach((button) => button.setAttribute("aria-pressed", "false"));
@@ -510,7 +553,29 @@ $("#visit-courtyard").addEventListener("click", () => {
   scene?.setProgress(0);
 });
 $("#open-map").addEventListener("click", () => $("#house-map").showModal());
+$("#view-portrait").addEventListener("click", () => changeRoomView("portrait"));
 $("#close-map").addEventListener("click", () => $("#house-map").close());
+for (const window of document.querySelectorAll("dialog")) {
+  window.addEventListener("click", (event) => {
+    if (event.target !== window) return;
+    const bounds = window.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom)
+      window === dialog ? closeProject() : window.close();
+  });
+}
+document.addEventListener("pointerdown", (event) => {
+  for (const menu of document.querySelectorAll("#general-info[open], #gallery-menu[open]"))
+    if (!menu.contains(event.target) && !event.target.closest("#room-navigation")) menu.close();
+  if (!$("#atmosphere").contains(event.target) && !event.target.closest(".settings-toggle"))
+    $("#atmosphere").classList.remove("open");
+  if (!$("#exhibit-actions").hidden &&
+      !event.target.closest("#exhibit-actions, #project-dialog, .collection-index, #room-navigation"))
+    closeProject();
+  if (!$("#space-panel").hidden &&
+      !event.target.closest("#space-panel, #room-navigation, #house-map"))
+    $("#space-panel").hidden = true;
+}, true);
 let travelTimer;
 function visitSpace(id, fromRoute = false) {
   if (!allSpaces.some((space) => space.id === id) || routeToRoomCollection(id))
@@ -525,13 +590,15 @@ function visitSpace(id, fromRoute = false) {
   scene?.openSpace(id);
   document.body.dataset.space = id === "cabinet" ? "gallery" : id;
   document.body.dataset.location = "interior";
-  $("#space-panel").hidden = id === "cabinet";
+  $("#space-panel").hidden = ["cabinet", "sailbot", "optics"].includes(id);
+  layoutButton.hidden = id !== "sailbot";
   document
     .querySelectorAll("button[data-room-view]")
     .forEach((button) => button.setAttribute("aria-pressed", "false"));
   const space = spaces.find((item) => item.id === id);
   $("#space-title").textContent = space.title;
   $("#space-note").textContent = space.note;
+  $("#render-controls").hidden = true;
   $("#map-location").textContent = `You are in ${space.title}.`;
   $("#space-object-name").textContent = "Select an object to inspect it.";
   $("#cinema-player").hidden = id !== "cinema";
@@ -542,13 +609,6 @@ function visitSpace(id, fromRoute = false) {
   $("#music-keys").hidden = id !== "music";
   $("#enter-sailbot").hidden = id !== "benedum";
   $("#space-links").replaceChildren();
-  if (id === "sailbot")
-    for (const link of getProject("sailbot").links) {
-      const a = document.createElement("a");
-      a.href = link.href;
-      a.textContent = link.label + " ↗";
-      $("#space-links").append(a);
-    }
   $("#space-objects").replaceChildren();
   scene?.spaceObjects().forEach((item, index) => {
     const button = document.createElement("button");
@@ -566,7 +626,18 @@ function enterSailbot() {
   );
 }
 $("#enter-sailbot").addEventListener("click", enterSailbot);
+function configureRenderRoom() {
+  if (!scene) return;
+  scene.renderSettings = {
+    background: $("#render-background").value,
+    lighting: $("#render-lighting").value,
+  };
+}
+$("#render-background").addEventListener("change", configureRenderRoom);
+$("#render-lighting").addEventListener("change", configureRenderRoom);
+$("#map-rooms").innerHTML = mapTerrain;
 for (const space of spaces) {
+  if (["museum", "benedum", "bellefield"].includes(space.id)) continue;
   const button = document.createElement("button");
   button.dataset.space = space.id;
   button.dataset.zone = space.zone;
@@ -574,7 +645,11 @@ for (const space of spaces) {
   title.textContent = space.title;
   const note = document.createElement("small");
   note.textContent = space.note;
-  button.append(title, note);
+  const landmark = document.createElement("span");
+  landmark.className = "map-landmark";
+  landmark.setAttribute("aria-hidden", "true");
+  landmark.innerHTML = mapLandmark(space.id);
+  button.append(landmark, title, note);
   button.addEventListener("click", () => visitSpace(space.id));
   $("#map-rooms").append(button);
 }
@@ -625,8 +700,7 @@ for (const key of document.querySelectorAll("[data-note]"))
 for (const link of document.querySelectorAll('a[href="#gallery"]'))
   link.addEventListener("click", (event) => {
     event.preventDefault();
-    history.pushState(null, "", "#gallery");
-    enterGallery();
+    toggleNavigationMenu("#gallery-menu", event.currentTarget);
   });
 $("#close-atmosphere").addEventListener("click", () => {
   $("#atmosphere").classList.remove("open");
@@ -649,7 +723,7 @@ window.addEventListener("resize", () => {
 for (const link of document.querySelectorAll('a[href="#about"]'))
   link.addEventListener("click", (event) => {
     event.preventDefault();
-    $("#visit-courtyard").click();
+    toggleNavigationMenu("#general-info", event.currentTarget);
   });
 function setEntranceInert(inert) {
   for (const target of [
@@ -841,6 +915,8 @@ window.galleryDiagnostics = () => ({
         position: scene.mirror.parent.position.toArray(),
         visible: scene.mirror.parent.visible,
         ...scene.mirror.userData.stats,
+        fps: scene.frameTimes.length ? 1000 / (scene.frameTimes.reduce((a, b) => a + b, 0) / scene.frameTimes.length) : null,
+        rendererResolution: [scene.renderer.domElement.width, scene.renderer.domElement.height],
       }
     : null,
   projector: scene
@@ -911,3 +987,19 @@ window.galleryDiagnostics = () => ({
       }
     : null,
 });
+
+// Bounded, opt-in samples for developer tools or automated performance capture.
+window.mirrorMonitor = {
+  samples: [],
+  timer: null,
+  start(intervalMs = 1000) {
+    this.stop();
+    this.timer = setInterval(() => {
+      this.samples.push({ timestamp: new Date().toISOString(), ...window.galleryDiagnostics().mirror });
+      if (this.samples.length > 600) this.samples.shift();
+    }, Math.max(100, Number(intervalMs) || 1000));
+  },
+  stop() { clearInterval(this.timer); this.timer = null; },
+  clear() { this.samples.length = 0; },
+  snapshot() { return window.galleryDiagnostics().mirror; },
+};

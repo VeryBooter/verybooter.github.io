@@ -19,6 +19,8 @@ import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import { buildRoom, buildCabinet, palette, positionRobot } from "./models.js";
 import { cameraPose } from "./camera.js";
 import { drawingPosition } from "./exhibit-layout.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { createRoomWalk } from "./room-walk.js";
 
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const lerp = T.MathUtils.lerp;
@@ -50,6 +52,7 @@ export class GalleryScene {
     this.onEnterRoom = onEnterRoom;
     this.spaceRoots = new Map();
     this.space = null;
+    this.walk = createRoomWalk(canvas, () => ["optics", "sailbot"].includes(this.space));
     this.spaceAngle = 0;
     this.onVisitSpace = onVisitSpace;
     this.onSpaceObject = onSpaceObject;
@@ -80,6 +83,12 @@ export class GalleryScene {
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.25;
     this.scene = new T.Scene();
+    const environment = new RoomEnvironment();
+    const environmentGenerator = new T.PMREMGenerator(this.renderer);
+    this.studioEnvironmentTarget = environmentGenerator.fromScene(environment);
+    this.studioEnvironment = this.studioEnvironmentTarget.texture;
+    environment.dispose();
+    environmentGenerator.dispose();
     this.scene.background = new T.Color("#eee9df");
     this.scene.fog = new T.Fog("#eee9df", 26, 65);
     this.camera = new T.PerspectiveCamera(38, 1, 0.1, 2000);
@@ -159,7 +168,7 @@ export class GalleryScene {
     this.wallIndex.position.set(8.4, 4.7, -32.65);
     this.wallIndex.scale.setScalar(0.018);
     this.wallIndex.element.dataset.wallMounted = "true";
-    this.scene.add(this.wallIndex);
+    document.body.append(this.wallIndex.element);
     this.wallHeading = new CSS3DObject(
       document.querySelector(".gallery-heading"),
     );
@@ -264,8 +273,9 @@ export class GalleryScene {
       this.futureBoard.rotation.y = Math.PI;
       this.futureBoard.scale.setScalar(innerWidth < 600 ? 0.006 : 0.012);
       this.projector.userData.aim(this.futureBoard.position, false);
-      this.mirror.userData.frame.position.set(3.3, 7.4, -31.5);
-      this.mirror.userData.frame.scale.setScalar(0.65);
+      this.mirror.userData.frame.position.set(4.1, 4.5, -31.5);
+      this.mirror.userData.frame.rotation.z = Math.PI / 2;
+      this.mirror.userData.frame.scale.set(1.8, 2.05, 1.75);
       this.mirror.userData.invalidate("resize", true);
       this.renderer.setSize(innerWidth, innerHeight, false);
       this.uiRenderer.setSize(innerWidth, innerHeight);
@@ -398,6 +408,7 @@ export class GalleryScene {
     updateDaylight(this);
   }
   openSpace(id) {
+    this.walk.reset();
     this.reset();
     this.space = id === "cabinet" ? null : id;
     if (this.space && !this.spaceRoots.has(id)) {
@@ -454,6 +465,14 @@ export class GalleryScene {
             fov: this.camera.fov,
           }
         : null;
+  }
+  beginExit() {
+    this.exitCamera = {
+      position: this.camera.position.clone(),
+      quaternion: this.camera.quaternion.clone(),
+      fov: this.camera.fov,
+      progress: this.entryProgress,
+    };
   }
   setProgress(value) {
     this.progress = T.MathUtils.clamp(value, 0, 1);
@@ -926,7 +945,7 @@ export class GalleryScene {
     }
     const mobile = this.mobile;
     // Camera travel follows elapsed time, including on slower software-rendered devices.
-    const travel = this.preferences.motion ? Math.max(0, elapsed) / 650 : 1;
+    const travel = this.preferences.motion ? Math.max(0, elapsed) / 2200 : 1;
     this.entryProgress =
       this.entryTarget === 1
         ? Math.min(1, this.entryProgress + travel)
@@ -958,6 +977,7 @@ export class GalleryScene {
     this.pedimentName.visible = this.roofControls.visible;
     this.wallIndex.visible =
       this.entryProgress > 0.99 && this.view === "cabinet";
+    this.wallIndex.element.hidden = !this.wallIndex.visible || !!this.space;
     this.wallHeading.visible = this.wallIndex.visible && !this.mobile;
     this.roadSign.visible = this.entryProgress < 0.2;
     this.futureBoard.visible =
@@ -985,6 +1005,31 @@ export class GalleryScene {
       this.fill.intensity = 0.25;
       this.renderer.toneMappingExposure = 1;
     }
+    if (this.space === "optics") {
+      const settings = { background: "palace", lighting: "night" };
+      const hour = new Date().getHours();
+      const daylight = settings.lighting === "time"
+        ? hour >= 7 && hour < 18
+        : settings.lighting !== "night";
+      this.spaceRoots.get("optics").userData.configure({ ...settings, hour });
+      this.ambient.intensity = daylight ? 1.3 : 0.12;
+      this.sun.intensity = daylight ? 3 : 0;
+      this.sun.position.set(112, 12, 8);
+      if (settings.lighting === "time") {
+        const angle = (hour - 6) / 12 * Math.PI;
+        this.sun.position.set(120 + Math.cos(angle) * 12, Math.max(0.5, Math.sin(angle) * 14), 8);
+      }
+      this.sun.target.position.set(120, 0, -3);
+      this.sun.target.updateMatrixWorld();
+      this.fill.intensity = daylight ? 0.6 : 0.05;
+    } else {
+      this.sun.target.position.set(0, 0, 0);
+      this.sun.target.updateMatrixWorld();
+    }
+    this.scene.environment = ["optics", "sailbot"].includes(this.space) ? this.studioEnvironment : null;
+    this.scene.environmentIntensity = this.space === "optics"
+      ? (this.sun.intensity > 0 ? 0.45 : 0.06)
+      : 0.45;
     this.clouds.position.x = this.space ? 120 : 0;
     this.rain.position.x = this.space ? 120 : 0;
     this.doorControl.visible = this.entryProgress < 0.2;
@@ -993,6 +1038,7 @@ export class GalleryScene {
       mobile,
       true,
       this.camera.aspect < 0.65,
+      true,
     );
     if (this.entryProgress === 1)
       pose = roomViewPose(this.view, this.mobile, innerWidth < 600);
@@ -1036,11 +1082,34 @@ export class GalleryScene {
         pose.target = [120, 2, -3];
       }
     }
+    if (["optics", "sailbot"].includes(this.space)) {
+      const obstacles = this.space === "optics"
+        ? [[-5, 5, -2.25, 0.25], [-8, -4, -6.25, -3.75], [-3, 3, -7.5, -5],
+           ...[[-9, -2.8], [-9, 2.8], [-9, 8.6], [9, -2.8], [9, 2.8]].map(([x, z]) => [x - 1.05, x + 1.05, z - 0.85, z + 0.85]),
+           ...[-7.8, 7.8].flatMap((x) => [-5.7, 0, 5.7].map((z) => [x - 0.65, x + 0.65, z - 0.65, z + 0.65]))]
+        : [[-4, 4, -1.25, 1.25], [-10, 10, -6.75, -4.25], [-9.5, -6.5, -0.3, 2.3], [6.5, 9.5, 0.2, 1.8]];
+      this.walk.update(delta, obstacles);
+      const { x, z, yaw, pitch } = this.walk.position;
+      pose = {
+        position: [120 + x, 3.2, z],
+        target: [120 + x - Math.sin(yaw) * Math.cos(pitch), 3.2 + Math.sin(pitch), z - Math.cos(yaw) * Math.cos(pitch)],
+        fov: 65,
+      };
+    }
     this.camera.fov = pose.fov;
     this.camera.updateProjectionMatrix();
     this.camera.position.set(...pose.position);
     this.look.set(...pose.target);
     this.camera.lookAt(this.look);
+    if (this.exitCamera && this.entryTarget === 0) {
+      const start = this.exitCamera;
+      const t = T.MathUtils.smoothstep(1 - this.entryProgress / Math.max(start.progress, 0.001), 0, 0.4);
+      this.camera.position.lerpVectors(start.position, this.camera.position.clone(), t);
+      this.camera.quaternion.slerpQuaternions(start.quaternion, this.camera.quaternion.clone(), t);
+      this.camera.fov = T.MathUtils.lerp(start.fov, pose.fov, t);
+      this.camera.updateProjectionMatrix();
+      if (this.entryProgress === 0) this.exitCamera = null;
+    }
     if (this.viewTransition && this.entryProgress === 1) {
       const t = T.MathUtils.smoothstep(
         (now - this.viewTransition.start) / 650,
@@ -1139,6 +1208,8 @@ export class GalleryScene {
     this.canvas.removeEventListener("pointerup", this.handleClick);
     this.canvas.removeEventListener("pointerleave", this.leave);
     this.mirror.userData.dispose();
+    this.studioEnvironmentTarget.dispose();
+    this.walk.dispose();
     this.renderer.dispose();
   }
 }

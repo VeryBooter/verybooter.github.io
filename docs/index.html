@@ -92,14 +92,14 @@
           ><a href="#gallery"
             >Gallery <span class="nav-count">12</span></a
           > </span
-        ><a href="#contact">Contact ↗</a>
+        >
       </nav>
       <button
         class="icon-button settings-toggle"
-        aria-label="Open lighting and motion controls"
+        aria-label="Switch day and night"
         aria-expanded="false"
         aria-controls="atmosphere"
-        title="Lighting and motion"
+        title="Switch day and night"
       >
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <path d="M22 3A13 13 0 1 0 29 23 12 12 0 0 1 22 3Z" />
@@ -190,10 +190,9 @@
         class="gallery section"
         aria-labelledby="gallery-title"
       >
-        <div class="gallery-heading">
+        <div class="gallery-heading" hidden>
           <p class="eyebrow">01 — THE COLLECTION</p>
-          <h2 id="gallery-title">Every object<br />has a <em>story.</em></h2>
-          <p>Open the cabinet. Follow your curiosity.</p>
+          <h2 id="gallery-title">Gallery</h2>
           <a id="leave-room" class="text-link" href="#about"
             >← Return through the entrance</a
           >
@@ -407,6 +406,14 @@
       <p class="eyebrow">EXPLORE THE HOUSE</p>
       <h2 id="space-title"></h2>
       <p id="space-note"></p>
+      <div id="render-controls" hidden>
+        <label>Background
+          <select id="render-background"><option value="studio">Studio</option><option value="palace">Hall of Supreme Harmony</option></select>
+        </label>
+        <label>Lighting
+          <select id="render-lighting"><option value="day">Daylight</option><option value="night">Night · lamp</option><option value="both">Daylight + lamp</option><option value="time">Current time</option></select>
+        </label>
+      </div>
       <div class="space-turn">
         <button id="space-left" aria-label="Look left">←</button
         ><span>Look around</span
@@ -440,6 +447,20 @@
         ><button data-note="440">A</button><button data-note="493.88">B</button>
       </div>
     </aside>
+    <dialog id="gallery-menu" aria-labelledby="gallery-menu-title">
+      <form method="dialog"><button aria-label="Close gallery menu">×</button></form>
+      <h2 id="gallery-menu-title">Gallery</h2>
+      <button data-room-view="cabinet">Cabinet</button>
+      <button data-room-view="presentation">Presentation</button>
+      <button id="view-portrait">My portrait</button>
+    </dialog>
+    <dialog id="general-info" aria-labelledby="general-info-title">
+      <form method="dialog"><button class="close-button" aria-label="Close general information">×</button></form>
+      <h2 id="general-info-title">General Info</h2>
+      <a href="https://www.linkedin.com/in/kevin-l-22105329b/">LinkedIn ↗</a>
+      <a href="https://github.com/VeryBooter">GitHub ↗</a>
+      <a href="mailto:yul424@pitt.edu">Email ↗</a>
+    </dialog>
     <dialog id="house-map" aria-labelledby="map-title">
       <button id="close-map" class="close-button" aria-label="Close house map">
         ×
@@ -448,6 +469,9 @@
       <h2 id="map-title">Find your way.</h2>
       <p id="map-location" aria-live="polite">You are in the gallery.</p>
       <div id="map-rooms" class="map-rooms"></div>
+    </dialog>
+    <dialog id="sailbot-layout" aria-label="SailBot relative layout">
+      <img src="./assets/images/sailbot/relative-layout.svg" alt="SailBot laboratory zones inferred from 35 reference photographs" />
     </dialog>
     <noscript
       ><div class="noscript">

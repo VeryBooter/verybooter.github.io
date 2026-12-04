@@ -2298,7 +2298,58 @@ body[data-space]:not([data-space="gallery"]) .gallery-heading { display: none; }
 body:not(.no-webgl) .intro .intro-copy, body:not(.no-webgl) .portrait-caption { visibility: hidden; }
 .map-rooms { grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 18px; background: repeating-linear-gradient(0deg,transparent 0 23px,#a8b59c22 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,#a8b59c22 23px 24px); border: 1px solid #bdc4b0; }
 .map-rooms button { position: relative; border-width: 3px; box-shadow: inset 0 0 0 3px #f9f4e7; }
-.map-rooms button::after { content: ""; position: absolute; width: 20px; height: 4px; bottom: -4px; left: 35%; background: #f5efdf; border-top: 1px solid #93a38c; }
+.map-rooms button::after { content: "📍"; position: absolute; top: 8px; right: 12px; }
+.map-landmark { display: block; font-size: 64px; line-height: 1.5; text-align: center; }
+.map-rooms button { min-height: 200px; border: 0; box-shadow: none; background: transparent !important; text-align: center; }
+#general-info { position: fixed; width: min(420px, 90vw); padding: 36px; background: #f5efdf; color: #253e33; border: 1px solid #bda878; }
+#general-info a { display: block; padding: 12px 0; color: inherit; }
+#gallery-menu { width: min(420px, 90vw); padding: 36px; background: #f5efdf; color: #253e33; border: 1px solid #bda878; }
+#gallery-menu > button { display: block; width: 100%; padding: 14px; margin: 8px 0; text-align: left; background: transparent; color: inherit; border: 1px solid #bda878; }
+.map-rooms button[data-space="optics"] .map-landmark { color: #538783; text-shadow: 7px 0 #d5b84b, 14px 0 #ba6762; }
+#general-info::backdrop { background: #142a2388; }
+[hidden] { display: none !important; }
+.collection-index[data-wall-mounted="true"] {
+  position: fixed !important;
+  left: 18px !important;
+  bottom: 18px !important;
+  top: auto !important;
+  width: 210px !important;
+  max-width: 40vw;
+  transform: none !important;
+  z-index: 40;
+  opacity: 1;
+}
+.panel-drag-handle { padding: 6px; text-align: center; font-size: 11px; border-bottom: 1px solid #bba477; user-select: none; }
+#render-controls label { display: block; margin: 12px 0; font-size: 12px; }
+#render-controls select { display: block; width: 100%; margin-top: 5px; padding: 8px; background: #fff9e9; color: #334c40; border: 1px solid #b3baa9; }
+#room-navigation #render-controls { display: flex; gap: 8px; padding: 0 8px; }
+#room-navigation #render-controls label { margin: 0; font-size: 10px; }
+#room-navigation #render-controls select { margin: 0; padding: 4px; max-width: 160px; }
+#sailbot-layout { width: min(1100px, 94vw); max-height: 90vh; padding: 0; border: 0; background: #f5efdf; }
+#sailbot-layout img { display: block; width: 100%; }
+.map-rooms { display: block; position: relative; aspect-ratio: 900 / 520; padding: 0; border: 0; background: none; }
+.map-terrain { position: absolute; inset: 0; width: 100%; height: 100%; }
+#house-map { padding: 0; border: 0; width: min(1000px, 94vw); background: #f5efdf; }
+#house-map > :not(.map-rooms) { display: none; }
+.map-rooms button { position: absolute; width: 23%; min-height: 0; padding: 0; transform: translate(-50%, -50%); }
+.map-rooms button[data-space="cabinet"] { left: 29%; top: 28%; }
+.map-rooms button[data-space="workshop"] { left: 76%; top: 28%; }
+.map-rooms button[data-space="optics"] { left: 49%; top: 76%; }
+.map-rooms button[data-space="sailbot"] { left: 75%; top: 72%; }
+.map-rooms button::after { content: none; }
+.map-landmark { width: 80px; margin: auto; line-height: 1; }
+.map-landmark svg { display: block; width: 100%; }
+.map-rooms button small { display: none; }
+#room-navigation #sky-phase { position: static; width: 42px; height: 42px; transform: none; margin: 0; padding: 7px; color: #886c28; }
+#sky-phase svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; }
+#room-navigation > a { border: 0; font-size: 13px; }
+#room-navigation > button[data-room-view] { display: none; }
+#general-info, #gallery-menu { position: fixed; margin: 0; width: 280px; padding: 18px; z-index: 100; box-shadow: 0 12px 30px #17282030; }
+#general-info h2, #gallery-menu h2, #general-info form, #gallery-menu form { display: none; }
+#general-info a, #gallery-menu > button { font-size: 15px; padding: 14px; border: 0; margin: 0; text-decoration: none; }
+#general-info a:hover, #gallery-menu > button:hover { background: #dce3d3; }
+.roof-controls .nav-pair, .roof-controls .settings-toggle { display: none !important; }
+@media(max-width:600px) { .map-landmark { width: 48px; } .map-rooms button strong { font-size: 11px; } }
 @media(max-width: 700px) { .map-rooms { grid-template-columns: repeat(2,1fr); gap: 12px; padding: 10px; } }
 /* Inspection actions must clear the persistent room navigation on every viewport. */
 #exhibit-actions { bottom: max(92px, calc(env(safe-area-inset-bottom) + 78px)); z-index: 36; }

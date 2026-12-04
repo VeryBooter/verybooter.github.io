@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 750" role="img" aria-labelledby="title desc">
+<title id="title">SailBot laboratory relative zones</title>
+<desc id="desc">Provisional zones from 35 photographs. Relative groupings are photo-based. Exact orientation, boundaries and connections are inferred.</desc>
+<rect width="1100" height="750" fill="#f5efdf"/>
+<g font-family="Arial,sans-serif" fill="#2d493c">
+<text x="40" y="48" font-size="26" font-weight="bold">SailBot laboratory · relative zones</text>
+<text x="40" y="78" font-size="15">IMG_5683–IMG_5717 · 35 reference photographs · provisional, not to scale</text>
+<g stroke="#72856d" stroke-width="2" fill="#e6e9d9">
+<rect x="40" y="115" width="460" height="440" rx="8"/>
+<rect x="600" y="115" width="460" height="440" rx="8"/>
+</g>
+<path d="M500 340H600" stroke="#a39371" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="550" y="321" text-anchor="middle" font-size="12">Connection</text><text x="550" y="367" text-anchor="middle" font-size="12">inferred</text>
+<text x="60" y="146" font-size="18" font-weight="bold">Fabrication / storage view cluster</text>
+<text x="620" y="146" font-size="18" font-weight="bold">Electronics / assembly view cluster</text>
+<g stroke="#88947a" fill="#d2d9c3">
+<rect x="65" y="175" width="125" height="200"/><rect x="220" y="175" width="250" height="90"/>
+<rect x="220" y="410" width="250" height="110"/><rect x="65" y="425" width="125" height="95"/>
+<rect x="625" y="175" width="410" height="85"/><rect x="625" y="305" width="120" height="215"/>
+<rect x="790" y="350" width="245" height="120"/>
+</g>
+<g text-anchor="middle" font-size="15">
+<text x="127" y="220"><tspan x="127">Shelving</tspan><tspan x="127" dy="24">boxes / tools</tspan><tspan x="127" dy="30" font-size="12">5688, 5689</tspan><tspan x="127" dy="20" font-size="12">5696</tspan></text>
+<text x="345" y="205"><tspan x="345">Appliances / refrigerator</tspan><tspan x="345" dy="25" font-size="12">5684–5687</tspan></text>
+<text x="345" y="443"><tspan x="345">Printer / tool bench</tspan><tspan x="345" dy="26" font-size="12">5691, 5692, 5695</tspan></text>
+<text x="127" y="457"><tspan x="127">Filament</tspan><tspan x="127" dy="25" font-size="12">5716</tspan></text>
+<text x="345" y="327"><tspan x="345">Circulation / room views</tspan><tspan x="345" dy="24" font-size="12">5683, 5690</tspan></text>
+<text x="830" y="203"><tspan x="830">Wall monitor · helmet · whiteboard</tspan><tspan x="830" dy="25" font-size="12">5708–5713</tspan></text>
+<text x="685" y="345"><tspan x="685">Electronics</tspan><tspan x="685" dy="23">workbench</tspan><tspan x="685" dy="30" font-size="12">5702–5705</tspan><tspan x="685" dy="20" font-size="12">5707, 5712</tspan></text>
+<text x="912" y="380"><tspan x="912">Hull / assembly table</tspan><tspan x="912" dy="25" font-size="12">5714, 5715</tspan></text>
+<text x="890" y="515">Chairs / circulation</text>
+</g>
+<path d="M805 443q105-45 215 0-110 28-215 0Z" fill="none" stroke="#56776c" stroke-width="2"/>
+<text x="40" y="598" font-size="17" font-weight="bold">Wall and detail references</text>
+<text x="40" y="628" font-size="15">5693–5694 · taped wall diagram / rigging     5697–5701 · boards, tabletop details and whiteboard</text>
+<text x="40" y="657" font-size="15">5706 · table / wall detail     5717 · club display and wheel</text>
+<text x="40" y="710" font-size="14" fill="#806c48">Zone boundaries and orientation are inferred. These view clusters do not establish two separate rooms.</text>
+</g></svg>

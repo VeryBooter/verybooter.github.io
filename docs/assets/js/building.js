@@ -152,15 +152,7 @@ export function buildBuilding(
   for (const x of [-12, -6, 0, 6, 12])
     box(building, 0.018, 0.006, 52, "brass", [x, -0.11, -10]);
   const portrait = new T.Group();
-  portrait.position.set(8.5, 4.7, -32.4);
-  const bulletin = new T.Group();
-  bulletin.name = "portrait-bulletin-board";
-  bulletin.position.set(8.5, 4.4, -32.65);
-  box(bulletin, 6.2, 7.3, 0.16, "wood");
-  box(bulletin, 5.9, 7, 0.06, "cream", [0, 0, 0.12]);
-  for (const x of [-2.8, 2.8])
-    for (const y of [-3.3, 3.3]) sphere(bulletin, 0.055, "brass", [x, y, 0.2]);
-  building.add(bulletin);
+  portrait.position.set(9.2, 4.7, -32.4);
   building.add(portrait);
   box(portrait, 3.2, 4.1, 0.12, "green");
   ornateFrame(portrait, 3.5, 4.4);
@@ -171,6 +163,10 @@ export function buildBuilding(
   portraitImage.name = "supplied-oil-portrait";
   portraitImage.position.z = 0.08;
   portrait.add(portraitImage);
+  const exteriorPortrait = portrait.clone(true);
+  exteriorPortrait.name = "exterior-framed-portrait";
+  exteriorPortrait.position.set(7, 4.8, -2.9);
+  building.add(exteriorPortrait);
   const interiorLight = new T.PointLight("#ffe6ba", 120, 35, 2);
   interiorLight.position.set(0, 8, -20);
   building.add(interiorLight);

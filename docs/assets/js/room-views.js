@@ -1,4 +1,6 @@
 export function roomViewPose(view, compact, narrow = false) {
+  if (view === "portrait")
+    return { position: [9.2, 4.7, -24], target: [9.2, 4.7, -32.4], fov: narrow ? 58 : 42 };
   if (view === "presentation")
     return {
       position: [6.8, 4.8, -18],

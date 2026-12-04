@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 1200 1800">
+<defs>
+ <pattern id="dragon-scales" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#c4d0ba"/><path d="M0 9Q4 0 9 9T18 9M-9 18Q-4 9 0 18T18 18" fill="none" stroke="#426e80" stroke-width="1.1"/></pattern>
+ <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1H6M1 0V6" stroke="#dac5a5" stroke-width=".4" opacity=".6"/></pattern>
+ <pattern id="fret" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M0 10H62V62H10V25H47V47H25V37H37" fill="none" stroke="#426b77" stroke-width="5"/></pattern>
+ <g id="cloud" fill="#c0d0c8" stroke="#456a76" stroke-width="3"><path d="M-45 10q-15-19 6-27 16-6 22 9 9-31 30-17 13 9 3 23 33-12 30 9-4 18-30 9H-29q-29 0-16-6Z"/></g>
+ <g id="dragon" fill="none" stroke="#426e80" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M30 400C-100 320 230 330 125 230S-75 195 30 100 220 95 170 15" stroke-width="50"/>
+  <path d="M30 400C-100 320 230 330 125 230S-75 195 30 100 220 95 170 15" stroke="url(#dragon-scales)" stroke-width="37"/>
+  <path d="M158 22q-23-20-12-33l17 7q3-26 22-25l11 23 21-2 19 17-19 9-12 22-28 5Z" fill="#b7c8c0" stroke-width="5"/>
+  <path d="M199 10l17 5 17-3m-24 11 15 7m-45-46 6-20 10 7m-35 9-13-13-8 6M158 32l-17 19 16-4-11 18m41-31 3 18 11-9" stroke-width="3"/>
+  <path d="M154-2l-25-25 3-20m65 43 29-30-4-19M158 27q-56-44-78-9m113 17q57-28 66 8M66 116l-58-29-19 15m19-15-7-21m117 176 66 16 18-17m-18 17 13 24M44 331l-57 19-6 23m6-23-28-9" stroke-width="8"/>
+  <circle cx="175" cy="11" r="5" fill="#203b4a" stroke="none"/>
+  <path d="M64 104l-13-14 19 1m35 177 12 18-21-4m-71 73-14-15 19 1M-11 102l-17-2m17-2-7-12m220 172 15 4m-17-9 7-14m-215 143-12 9" stroke-width="4"/>
+ </g>
+</defs>
+<rect width="1200" height="1800" fill="#b7977c"/>
+<rect x="20" y="20" width="1160" height="1760" fill="url(#fret)" stroke="#426b77" stroke-width="7"/>
+<rect x="105" y="105" width="990" height="1590" fill="#d5c5ad" stroke="#466b76" stroke-width="9"/>
+<rect x="125" y="125" width="950" height="1550" fill="none" stroke="#6e8e91" stroke-width="4"/>
+<ellipse cx="600" cy="900" rx="340" ry="460" fill="none" stroke="#507887" stroke-width="8"/>
+<ellipse cx="600" cy="900" rx="320" ry="440" fill="none" stroke="#8ca7a7" stroke-width="5"/>
+<g transform="translate(475 675) scale(1.05)"><use href="#dragon"/></g>
+<g transform="translate(300 325) scale(.5)"><use href="#dragon"/></g>
+<g transform="translate(900 1475) rotate(180) scale(.5)"><use href="#dragon"/></g>
+<g transform="translate(900 325) scale(-.5 .5)"><use href="#dragon"/></g>
+<g transform="translate(300 1475) rotate(180) scale(-.5 .5)"><use href="#dragon"/></g>
+<g>
+<use href="#cloud" x="270" y="650"/><use href="#cloud" x="880" y="630"/><use href="#cloud" x="300" y="1100"/><use href="#cloud" x="910" y="1160"/>
+<use href="#cloud" x="600" y="300"/><use href="#cloud" x="550" y="1500"/><use href="#cloud" x="210" y="900"/><use href="#cloud" x="990" y="920"/>
+<use href="#cloud" x="450" y="480"/><use href="#cloud" x="770" y="1370"/>
+</g>
+<rect width="1200" height="1800" fill="url(#weave)"/>
+</svg>

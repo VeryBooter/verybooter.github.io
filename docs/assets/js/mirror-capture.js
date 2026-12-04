@@ -20,18 +20,28 @@ export function createMirrorCapture(scene, frame, mirror, size = 256) {
     pendingFace: 0,
     lastFaceMs: 0,
     lastReason: "entrance",
+    ticks: 0,
+    resolution: { faceWidth: size, faceHeight: size, faces: 6 },
+    lastCaptureMs: null,
+    updateLatencyMs: null,
+    lastPublishedAt: null,
   };
   mirror.material.envMap = front.texture;
   mirror.visible = false;
+  let dirtySince = performance.now();
+  let captureStarted = null;
   const invalidate = (reason = "scene", restart = false) => {
+    if (!stats.dirty && face === 0) dirtySince = performance.now();
     stats.dirty = true;
     stats.lastReason = reason;
     if (restart) face = stats.pendingFace = 0;
   };
   const capture = (renderer, ready = true) => {
+    stats.ticks++;
     if (!ready || !frame.visible || (stats.baked && !stats.dirty && face === 0))
       return 0;
     if (face === 0) {
+      captureStarted = performance.now();
       stats.dirty = false;
       frame.getWorldPosition(origin);
       camera.position.copy(origin);
@@ -78,6 +88,9 @@ export function createMirrorCapture(scene, frame, mirror, size = 256) {
       mirror.visible = true;
       stats.baked = true;
       stats.captures++;
+      stats.lastPublishedAt = performance.now();
+      stats.lastCaptureMs = stats.lastPublishedAt - captureStarted;
+      stats.updateLatencyMs = stats.lastPublishedAt - dirtySince;
       face = 0;
     }
     stats.pendingFace = face;

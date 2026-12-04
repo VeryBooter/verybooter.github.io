@@ -31,8 +31,8 @@ export const spaces = [
   },
   {
     id: "optics",
-    title: "Light room",
-    note: "Lenses, glass & moving light",
+    title: "Render Room",
+    note: "Materials, reflections & lighting",
     zone: "making",
   },
   {
@@ -80,7 +80,7 @@ export const spaces = [
   {
     id: "sailbot",
     title: "SailBot room",
-    note: "Boat, electronics & project links",
+    note: "Hull, electronics, fabrication & laboratory photographs",
     zone: "work",
   },
 ];

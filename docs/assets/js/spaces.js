@@ -1,4 +1,5 @@
 import { buildAttendant } from "./attendants.js";
+import { buildSailbotExhibition, buildRenderExhibition } from "./exhibition-rooms.js";
 import * as T from "three";
 import { box, cylinder, sphere, mesh } from "./models.js";
 
@@ -514,40 +515,6 @@ function museum(root) {
   });
 }
 
-function optics(root) {
-  table(root, 0, 0, 8);
-  for (let i = 0; i < 5; i++)
-    object(
-      root,
-      ["Convex lens", "Concave lens", "Prism", "Glassware", "Jewelry study"][i],
-      [-6 + i * 3, 2.3, -1],
-      (g) => {
-        cylinder(g, 0.45, 0.55, 0.15, "wood", [0, -0.4, 0]);
-        if (i === 2)
-          mesh(
-            g,
-            new T.CylinderGeometry(0.55, 0.55, 1, 3),
-            materials.glass,
-            [0, 0.2, 0],
-          );
-        else sphere(g, 0.7, materials.glass, [0, 0.3, 0], [0.9, 1, 0.25]);
-      },
-    );
-  const lens = new T.Group();
-  lens.position.set(0, 5, -6.8);
-  root.add(lens);
-  sphere(lens, 0.8, "black");
-  for (let i = 0; i < 3; i++) {
-    const ring = mesh(
-      lens,
-      new T.TorusGeometry(1.3 + i * 0.3, 0.035, 8, 80),
-      new T.MeshBasicMaterial({ color: ["#d3a251", "#88c4cf", "#efe0ae"][i] }),
-    );
-    ring.rotation.x = i * 0.5;
-  }
-  lens.userData.tick = (now) => (lens.rotation.z = now * 0.0004);
-  label(root, "GRAVITATIONAL LENSING · A VISUAL STUDY", [0, 7, -7.7], 8);
-}
 function garden(root, farm = false) {
   if (farm) {
     for (let row = 0; row < 3; row++)
@@ -763,13 +730,13 @@ export function buildSpace(id) {
   root.name = `space-${id}`;
   root.position.x = 120;
   const outdoor = ["garden", "farmland", "benedum", "bellefield"].includes(id);
-  shell(root, outdoor);
+  if (id !== "optics") shell(root, outdoor);
   ({
     kitchen,
     library,
     workshop,
     museum,
-    optics,
+    optics: buildRenderExhibition,
     garden,
     farmland: (r) => garden(r, true),
     cinema,
@@ -777,7 +744,7 @@ export function buildSpace(id) {
     closet,
     benedum: (r) => campus(r),
     bellefield: (r) => campus(r, true),
-    sailbot: (r) => workshop(r, true),
+    sailbot: buildSailbotExhibition,
   })[id]?.(root);
   return root;
 }
