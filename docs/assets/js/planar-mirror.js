@@ -22,12 +22,13 @@ export function createPlanarMirror(geometry) {
     const started = performance.now();
     const scene = args[0];
     const fog = scene.fog;
+    const fogRange = fog ? [fog.near, fog.far] : null;
     try {
-      // Interior reflections stay clear over the longer virtual-camera distance.
-      scene.fog = null;
+      // Reuse the main pass's shader variant while keeping interior reflections clear.
+      if (fog) { fog.near = 1000000; fog.far = 2000000; }
       renderReflection.call(this, renderer, ...args);
     } finally {
-      scene.fog = fog;
+      if (fogRange) [fog.near, fog.far] = fogRange;
     }
     stats.lastCaptureMs = performance.now() - started;
     stats.lastPublishedAt = performance.now();

@@ -15,29 +15,21 @@ const glass = new T.MeshPhysicalMaterial({
   roughness: 0.04, ior: 1.5, transparent: true,
 });
 function prepareWood() {
-  if (oak.map) return;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 512;
-  const context = canvas.getContext("2d");
-  context.fillStyle = "#b18b63";
-  context.fillRect(0, 0, 512, 512);
-  for (let grain = 0; grain < 600; grain++) {
-    context.strokeStyle = `rgba(58,32,16,${0.04 + (grain % 7) * 0.015})`;
-    context.beginPath();
-    for (let x = 0; x <= 512; x += 8) {
-      const y = grain * 0.86 + Math.sin(x * 0.012 + grain * 0.07) * 2.5;
-      if (x === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    }
-    context.stroke();
-  }
-  const texture = new T.CanvasTexture(canvas);
-  texture.colorSpace = T.SRGBColorSpace;
-  texture.wrapS = texture.wrapT = T.RepeatWrapping;
-  oak.map = texture;
-  oak.bumpMap = texture;
-  oak.bumpScale = 0.012;
-  oak.needsUpdate = true;
+  if (oak.userData.procedural) return;
+  oak.userData.procedural = true;
+  oak.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vWoodUv;")
+      .replace("#include <uv_vertex>", "#include <uv_vertex>\nvWoodUv=uv;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vWoodUv;")
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        float grain=sin(vWoodUv.y*850.0+sin(vWoodUv.x*12.0)*3.0);
+        float aa=fwidth(vWoodUv.y*850.0);
+        diffuseColor.rgb*=0.94+0.06*grain/(1.0+aa);
+      `);
+  };
+  oak.customProgramCacheKey = () => "analytic-wood";
 }
 function item(root, name, position, build) {
   const group = new T.Group();

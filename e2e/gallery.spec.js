@@ -57,9 +57,9 @@ for (const [name, width, height] of [
     expect(index.x + index.width).toBeLessThanOrEqual(width);
     await capture(page, `${name}-auto-open`);
     await page.locator('[data-project="sailbot"]').click();
-    await expect(page.locator("#project-dialog")).toBeVisible();
-    await expect(page.locator("#detail-links a")).toHaveCount(2);
-    await page.locator("#close-detail").click();
+    await expect.poll(() => page.evaluate(() => galleryDiagnostics().space)).toBe("sailbot");
+    await page.goto("/#room/cabinet");
+    await page.waitForFunction(() => window.galleryDiagnostics?.().webgl);
     await page.locator('button[data-room-view="presentation"]').click();
     await expect
       .poll(() => page.evaluate(() => galleryDiagnostics().view))
@@ -93,7 +93,7 @@ for (const [name, width, height] of [
   });
 }
 
-test("all exhibits finish within 750 ms, close, and restore keyboard focus", async ({
+test("exhibits follow their configured duration, close, and restore keyboard focus", async ({
   page,
 }) => {
   test.setTimeout(180000);
@@ -101,9 +101,10 @@ test("all exhibits finish within 750 ms, close, and restore keyboard focus", asy
   await ready(page);
   await pause(page);
   for (const project of projects) {
+    if (project.id === "sailbot") continue; // Cabinet boat navigates directly to its hall.
     const button = page.locator(`[data-project="${project.id}"]`);
     await button.click();
-    await page.clock.fastForward(749);
+    await page.clock.fastForward(project.duration - 1);
     expect(await page.evaluate(() => galleryDiagnostics().state)).toBe(
       "transition",
     );

@@ -1,5 +1,7 @@
 import { buildAttendant } from "./attendants.js";
 import { buildSailbotExhibition, buildRenderExhibition } from "./exhibition-rooms.js";
+import { vectorLabel } from "./vector-label.js";
+import { vectorArtwork, placeVectorArtwork } from "./vector-art.js";
 import * as T from "three";
 import { box, cylinder, sphere, mesh } from "./models.js";
 
@@ -20,26 +22,7 @@ const materials = {
   }),
 };
 function label(parent, text, position, width = 2.4, color = "#e7ddc5") {
-  const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 128;
-  const c = canvas.getContext("2d");
-  c.fillStyle = color;
-  c.fillRect(0, 0, 768, 128);
-  c.fillStyle = "#263e34";
-  c.font = "500 40px Georgia";
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  c.fillText(text, 384, 64, 720);
-  const texture = new T.CanvasTexture(canvas);
-  texture.colorSpace = T.SRGBColorSpace;
-  const m = new T.Mesh(
-    new T.PlaneGeometry(width, width / 6),
-    new T.MeshBasicMaterial({ map: texture, side: T.DoubleSide }),
-  );
-  m.position.set(...position);
-  parent.add(m);
-  return m;
+  return vectorLabel(parent, text, position, width, color);
 }
 function object(root, name, position, build) {
   const g = new T.Group();
@@ -92,40 +75,18 @@ function cabinet(root, x, z, name, w = 1.4, h = 2) {
   });
 }
 function painting(root, x, y, z, index = 0) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 384;
-  const c = canvas.getContext("2d");
-  c.fillStyle = ["#d6c9a7", "#ccd4c8", "#c4d5d8"][index % 3];
-  c.fillRect(0, 0, 512, 384);
-  for (let layer = 0; layer < 4; layer++) {
-    c.fillStyle = ["#9da995", "#6d8b80", "#567469", "#355a51"][layer];
-    c.beginPath();
-    c.moveTo(0, 384);
-    for (let i = 0; i <= 12; i++)
-      c.lineTo(
-        i * 44,
-        190 + layer * 38 - Math.sin(i * 1.4 + index + layer) * 55,
-      );
-    c.lineTo(512, 384);
-    c.fill();
-  }
-  c.fillStyle = "#f5e5b8";
-  c.beginPath();
-  c.arc(390, 80, 29, 0, Math.PI * 2);
-  c.fill();
-  const tex = new T.CanvasTexture(canvas);
-  tex.colorSpace = T.SRGBColorSpace;
   const g = new T.Group();
   g.position.set(x, y, z);
   root.add(g);
   box(g, 2.7, 2.1, 0.15, "wood");
-  mesh(
-    g,
-    new T.PlaneGeometry(2.5, 1.9),
-    new T.MeshBasicMaterial({ map: tex }),
-    [0, 0, 0.09],
-  );
+  const layers = Array.from({ length: 4 }, (_, layer) => {
+    const points = Array.from({ length: 13 }, (_, i) =>
+      `${i * 44} ${190 + layer * 38 - Math.sin(i * 1.4 + index + layer) * 55}`).join("L");
+    return `<path d="M0 384L${points}L512 384Z" fill="${["#9da995", "#6d8b80", "#567469", "#355a51"][layer]}"/>`;
+  }).join("");
+  const artwork = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="384"><rect width="512" height="384" fill="${["#d6c9a7", "#ccd4c8", "#c4d5d8"][index % 3]}"/>${layers}<circle cx="390" cy="80" r="29" fill="#f5e5b8"/></svg>`;
+  placeVectorArtwork(g, vectorArtwork(artwork, 2.5, 1.9),
+    [{ position: [0, 0, 0.09] }]);
   return g;
 }
 function shell(root, outdoor = false) {

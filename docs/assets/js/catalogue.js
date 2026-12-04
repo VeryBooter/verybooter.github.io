@@ -129,7 +129,7 @@ export const projects = [
     summary,
     description,
     animation,
-    duration: 750,
+    duration: ["voxelcraft", "sailbot", "kichua"].includes(id) ? 2500 : 750,
     number: id === "kichua" ? "R" : String(index + 1).padStart(2, "0"),
     placeholder: true,
     links:

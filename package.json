@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "voxelcraft": "node integrations/voxelcraft/web/serve.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build && node scripts/prepare-pages.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "check": "node scripts/check.mjs",
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "test:browser": "playwright test"
   },
   "dependencies": {

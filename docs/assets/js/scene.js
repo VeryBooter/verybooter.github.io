@@ -110,6 +110,7 @@ export class GalleryScene {
         material.map = texture;
         material.needsUpdate = true;
         this.mirror?.userData.invalidate("portrait-loaded");
+        this.renderer.compile(this.scene, this.camera);
       },
     );
     this.collection = buildCabinet(this.scene, projects);
@@ -520,7 +521,11 @@ export class GalleryScene {
         .concat(this.collection.doors.map(({ hinge }) => hinge)),
       true,
     );
-    const hit = hits[0]?.object;
+    // Glass and door frames have no action. They must not swallow the
+    // handle hit when an open door turns its glass towards the camera.
+    const hit = hits.find(({ object }) =>
+      object.userData.cabinetKnob || object.userData.projectId,
+    )?.object;
     return hit?.userData.cabinetKnob
       ? "cabinet-knob"
       : hit?.userData.projectId || null;
@@ -1185,6 +1190,9 @@ export class GalleryScene {
       this.mirror.userData.invalidate("exhibit-motion");
     this.mirrorExhibitMoving = exhibitMoving;
     this.mirror.userData.capture(this.renderer, this.entryProgress === 1);
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = !!this.space ||
+      this.mirror.userData.stats.dirty || exhibitMoving;
     this.renderer.render(this.scene, this.camera);
     this.uiRenderer.render(this.scene, this.camera);
     this.raf = requestAnimationFrame(this.tick);

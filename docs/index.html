@@ -197,7 +197,7 @@
             >← Return through the entrance</a
           >
         </div>
-        <aside class="collection-index" aria-label="Collection index">
+        <div id="exhibit-fallback" hidden>
           <div class="index-heading">
             <span>THE EXHIBITS</span><span id="collection-range">01 — 12</span>
           </div>
@@ -208,6 +208,9 @@
             >Select an object or use the index.</span
           >
           <div id="project-index"></div>
+          <div id="research-index" aria-label="Research exhibit"></div>
+        </div>
+        <aside class="collection-index" aria-label="Choose your gallery attendant">
           <div
             class="attendant-options"
             role="group"
@@ -217,18 +220,23 @@
             <button data-attendant="butler" aria-pressed="false">Butler</button>
             <button data-attendant="fox" aria-pressed="false">Fox girl</button>
           </div>
-          <div id="research-index" aria-label="Research exhibit"></div>
-          <p class="index-note">
-            A living collection. Project stories are editable template content.
-          </p>
         </aside>
         <aside id="future-board" aria-label="Projected presentation">
           <div class="projection-slide" aria-live="polite">
+            <div class="projection-photo">
             <img
               id="projected-slide"
               src="/assets/images/projector/slide-01.png"
               alt="Slide 1: Air Battle — A modernized aerial warfare with well integrated EW, C4ISR feature."
             />
+            </div>
+            <div class="projection-copy">
+              <h2 id="projection-title"></h2>
+              <p id="projection-description"></p>
+            </div>
+            <span class="projection-footer">Sample Footer Text</span>
+            <span class="projection-date">11/4/2026</span>
+            <span id="projection-page"></span>
           </div>
           <p id="projected-slide-caption"></p>
           <div

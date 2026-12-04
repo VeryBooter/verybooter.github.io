@@ -1,4 +1,4 @@
-// Faithful page renders of the supplied PPT.pdf; Vite bundles the image URLs.
+// Photographic content is cropped from the supplied slides. Text remains live DOM.
 export const slides = [
   {
     image: new URL("../images/projector/slide-01.png", import.meta.url).href,
@@ -23,6 +23,9 @@ export function mountProjector() {
     $("projected-slide").alt =
       `Slide ${index + 1}: ${slide.title} — ${slide.description}`;
     $("projected-slide-caption").textContent = `${slide.title} — ${slide.description}`;
+    $("projection-title").textContent = slide.title.toUpperCase();
+    $("projection-description").textContent = slide.description;
+    $("projection-page").textContent = index + 1;
     $("slide-count").textContent = `${index + 1} / ${slides.length}`;
   };
   const step = (delta) => {

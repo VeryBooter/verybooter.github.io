@@ -1,0 +1,11 @@
+{
+  "name": "voxelcraft-browser-transport",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "check": "node --check serve.mjs && node --check dist/game.js",
+    "test:integration": "node --test tests/browser.integration.test.mjs"
+  }
+}

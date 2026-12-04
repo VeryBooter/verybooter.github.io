@@ -18,12 +18,6 @@ export const spaces = [
     zone: "home",
   },
   {
-    id: "workshop",
-    title: "Workshop",
-    note: "Soldering bench & mechanical tools",
-    zone: "making",
-  },
-  {
     id: "museum",
     title: "Museum",
     note: "Paintings, sculpture & concept models",
@@ -88,7 +82,6 @@ export const spaces = [
 // The two collections share models but have disjoint room navigation.
 export const careerRoomIds = [
   "cabinet",
-  "workshop",
   "museum",
   "optics",
   "benedum",

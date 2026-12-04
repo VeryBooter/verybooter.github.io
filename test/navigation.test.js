@@ -19,6 +19,7 @@ async function fixture(hash = "", { blocked = false, reduced = true } = {}) {
   w.HTMLElement.prototype.scrollIntoView = function () {};
   w.scrollTo = () => {};
   w.HTMLCanvasElement.prototype.getContext = () => null;
+  w.HTMLMediaElement.prototype.pause = function () {};
   w.HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
@@ -78,6 +79,12 @@ test("all twelve exhibits remain usable without WebGL and restore focus", async 
     const button = $(`[data-project="${project.id}"]`);
     button.focus();
     button.click();
+    if (project.id === "sailbot") {
+      assert.equal(w.location.hash, "#room/sailbot");
+      assert.equal($("#project-dialog").open, false);
+      assert.equal(w.document.body.dataset.space, "sailbot");
+      continue;
+    }
     if (project.presentation === "effect") {
       assert.equal($("#project-dialog").open, false);
       assert.equal(w.galleryDiagnostics().state, "gallery");
@@ -102,13 +109,16 @@ test("all twelve exhibits remain usable without WebGL and restore focus", async 
     assert.equal($("#project-dialog").open, true);
     assert.equal($("#detail-title").textContent, project.title);
     assert.equal(w.location.hash, `#project/${project.id}`);
-    assert.equal($("#placeholder-label").hidden, false);
+    assert.equal($("#placeholder-label").hidden, project.id === "voxelcraft");
     assert.equal($("#detail-links").children.length, project.links.length);
+    if (project.id === "voxelcraft")
+      assert.equal($(".voxelcraft-computer iframe").src, "http://127.0.0.1:4173/");
     $("#project-dialog").dispatchEvent(
       new w.Event("cancel", { cancelable: true }),
     );
     await new Promise((resolve) => setTimeout(resolve, 10));
     assert.equal($("#project-dialog").open, false);
+    assert.equal($(".voxelcraft-computer"), null);
     assert.equal(w.document.activeElement, button);
   }
   dom.window.close();

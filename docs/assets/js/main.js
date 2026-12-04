@@ -11,11 +11,7 @@ import { safeRead, safeWrite, readPreferences } from "./preferences.js";
 import { mapTerrain, mapLandmark } from "./map-art.js";
 import { enablePanelDrag } from "./panel-drag.js";
 const $ = (selector) => document.querySelector(selector);
-const dragHandle = document.createElement("div");
-dragHandle.className = "panel-drag-handle";
-dragHandle.textContent = "Move panel";
-$(".collection-index").prepend(dragHandle);
-enablePanelDrag($(".collection-index"), dragHandle);
+enablePanelDrag($(".collection-index"), $(".collection-index"));
 const topNavigation = $("#room-navigation");
 topNavigation.prepend($("#roof-about"), document.querySelector('.nav-pair a[href="#gallery"]'));
 topNavigation.append($("#sky-phase"));
@@ -265,12 +261,29 @@ for (const button of document.querySelectorAll("[data-attendant]")) {
   });
 }
 function renderDetail(project) {
+  $(".voxelcraft-computer")?.remove();
   $("#detail-number").textContent = project.number;
   $("#detail-category").textContent = `${project.number} / ${project.category}`;
   $("#detail-title").textContent = project.title;
   $("#detail-summary").textContent = project.summary;
-  $("#detail-body").textContent = project.description;
+  $("#detail-body").textContent = project.id === "voxelcraft" ? "" : project.description;
+  if (project.id === "voxelcraft") {
+    const computer = document.createElement("section");
+    computer.className = "voxelcraft-computer";
+    const screen = document.createElement("iframe");
+    screen.title = "VoxelCraft — live Java game";
+    screen.src = "http://127.0.0.1:4173";
+    screen.allow = "fullscreen";
+    const instructions = document.createElement("p");
+    instructions.textContent = "Click the screen to play · WASD move · Space jump · Esc release mouse. Start the local game with npm run voxelcraft.";
+    computer.append(screen, instructions);
+    $("#detail-body").append(computer);
+  }
   $("#placeholder-label").hidden = !project.placeholder;
+  if (project.id === "voxelcraft") {
+    $("#placeholder-label").hidden = true;
+    $("#detail-summary").textContent = "VoxelCraft · Live game";
+  }
   $("#detail-links").replaceChildren();
   for (const link of project.links) {
     try {
@@ -286,6 +299,10 @@ function renderDetail(project) {
 function openProject(id, { fromRoute = false, animate = true } = {}) {
   const project = getProject(id);
   if (!project) return;
+  if (id === "sailbot") {
+    visitSpace("sailbot", fromRoute);
+    return;
+  }
   if (scene?.space) scene.openSpace("cabinet");
   $("#space-panel").hidden = true;
   document.body.dataset.space = "gallery";
@@ -317,6 +334,7 @@ function openProject(id, { fromRoute = false, animate = true } = {}) {
   );
 }
 function closeProject() {
+  $(".voxelcraft-computer")?.remove();
   controller.back();
   if (routeOwned && projectFromHash(location.hash)) {
     routeOwned = false;
@@ -349,6 +367,7 @@ dialog.addEventListener("cancel", (e) => {
   e.preventDefault();
   closeProject();
 });
+dialog.addEventListener("close", () => $(".voxelcraft-computer")?.remove());
 dialog.addEventListener("click", (e) => {
   if (e.target === dialog) {
     const r = dialog.getBoundingClientRect();
@@ -494,7 +513,7 @@ function arriveInside() {
     document.body.dataset.location = "interior";
   }
   controller.change("gallery");
-  $("#doors").focus({ preventScroll: true });
+  document.querySelector('[data-attendant][aria-pressed="true"]').focus({ preventScroll: true });
 }
 function enterGallery() {
   setLocationProgress(1);
@@ -780,6 +799,7 @@ $("#replay").addEventListener("click", () => {
   playEntrance();
 });
 function handleFailure(message) {
+  $("#exhibit-fallback").hidden = false;
   fallback = true;
   document.body.classList.add("no-webgl");
   $("#scene-status").textContent =
@@ -799,7 +819,7 @@ const initialRoom = allSpaces.find(
 const initialProject = projectFromHash(location.hash);
 if (initialProject && collection === "personal")
   location.replace(`/#project/${initialProject.id}`);
-if (initialProject)
+if (initialProject && initialProject.id !== "sailbot")
   openProject(initialProject.id, { fromRoute: true, animate: false });
 
 try {
@@ -833,6 +853,10 @@ try {
     },
   });
   scene.setAttendant(attendant);
+  scene.renderer.compile(scene.scene, scene.camera);
+  const reflectionTarget = scene.mirror.getRenderTarget();
+  reflectionTarget.setSize(scene.renderer.domElement.width, scene.renderer.domElement.height);
+  scene.renderer.initRenderTarget(reflectionTarget);
   scene.setPreferences(preferences);
   if (initialProject) scene.snapInside();
   updateDoors();
@@ -842,7 +866,8 @@ try {
   handleFailure();
 }
 // The opening is sealed for safekeeping. Start directly on the courtyard.
-if (initialRoom) visitSpace(initialRoom, true);
+if (initialProject?.id === "sailbot") visitSpace("sailbot", true);
+else if (initialRoom) visitSpace(initialRoom, true);
 else if (collection === "personal") visitSpace("library", true);
 if (!initialProject && !initialRoom && collection === "career") {
   entrance.hidden = true;
@@ -882,6 +907,13 @@ window.galleryDiagnostics = () => ({
   activeId: controller.activeId,
   webgl: !!scene && !fallback,
   objects: scene?.collection.exhibits.size || 0,
+  cabinetDoors: scene?.collection.doors.map(({ hinge, sign }) => {
+    const knob = hinge.getObjectByName("cabinet-door-knob");
+    const point = knob.getWorldPosition(knob.position.clone()).project(scene.camera);
+    const rect = scene.canvas.getBoundingClientRect();
+    return { sign, angle: hinge.rotation.y, x: rect.left + (point.x + 1) * rect.width / 2,
+      y: rect.top + (1 - point.y) * rect.height / 2 };
+  }),
   preferences: { ...preferences },
   location: scene?.location || "fallback",
   entryProgress: scene?.entryProgress,

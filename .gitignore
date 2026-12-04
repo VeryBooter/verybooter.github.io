@@ -2,6 +2,9 @@ node_modules/
 dist/
 .DS_Store
 artifacts/
+integrations/voxelcraft/.gradle/
+integrations/voxelcraft/**/build/
+integrations/voxelcraft/run/
 
 # Preserve the supplied 4K master locally; publish the browser MP4.
 docs/assets/video/*.mov
