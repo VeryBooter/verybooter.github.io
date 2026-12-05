@@ -1,38 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 750" role="img" aria-labelledby="title desc">
-<title id="title">SailBot laboratory relative zones</title>
-<desc id="desc">Provisional zones from 35 photographs. Relative groupings are photo-based. Exact orientation, boundaries and connections are inferred.</desc>
-<rect width="1100" height="750" fill="#f5efdf"/>
-<g font-family="Arial,sans-serif" fill="#2d493c">
-<text x="40" y="48" font-size="26" font-weight="bold">SailBot laboratory · relative zones</text>
-<text x="40" y="78" font-size="15">IMG_5683–IMG_5717 · 35 reference photographs · provisional, not to scale</text>
-<g stroke="#72856d" stroke-width="2" fill="#e6e9d9">
-<rect x="40" y="115" width="460" height="440" rx="8"/>
-<rect x="600" y="115" width="460" height="440" rx="8"/>
-</g>
-<path d="M500 340H600" stroke="#a39371" stroke-width="3" stroke-dasharray="7 6"/>
-<text x="550" y="321" text-anchor="middle" font-size="12">Connection</text><text x="550" y="367" text-anchor="middle" font-size="12">inferred</text>
-<text x="60" y="146" font-size="18" font-weight="bold">Fabrication / storage view cluster</text>
-<text x="620" y="146" font-size="18" font-weight="bold">Electronics / assembly view cluster</text>
-<g stroke="#88947a" fill="#d2d9c3">
-<rect x="65" y="175" width="125" height="200"/><rect x="220" y="175" width="250" height="90"/>
-<rect x="220" y="410" width="250" height="110"/><rect x="65" y="425" width="125" height="95"/>
-<rect x="625" y="175" width="410" height="85"/><rect x="625" y="305" width="120" height="215"/>
-<rect x="790" y="350" width="245" height="120"/>
-</g>
-<g text-anchor="middle" font-size="15">
-<text x="127" y="220"><tspan x="127">Shelving</tspan><tspan x="127" dy="24">boxes / tools</tspan><tspan x="127" dy="30" font-size="12">5688, 5689</tspan><tspan x="127" dy="20" font-size="12">5696</tspan></text>
-<text x="345" y="205"><tspan x="345">Appliances / refrigerator</tspan><tspan x="345" dy="25" font-size="12">5684–5687</tspan></text>
-<text x="345" y="443"><tspan x="345">Printer / tool bench</tspan><tspan x="345" dy="26" font-size="12">5691, 5692, 5695</tspan></text>
-<text x="127" y="457"><tspan x="127">Filament</tspan><tspan x="127" dy="25" font-size="12">5716</tspan></text>
-<text x="345" y="327"><tspan x="345">Circulation / room views</tspan><tspan x="345" dy="24" font-size="12">5683, 5690</tspan></text>
-<text x="830" y="203"><tspan x="830">Wall monitor · helmet · whiteboard</tspan><tspan x="830" dy="25" font-size="12">5708–5713</tspan></text>
-<text x="685" y="345"><tspan x="685">Electronics</tspan><tspan x="685" dy="23">workbench</tspan><tspan x="685" dy="30" font-size="12">5702–5705</tspan><tspan x="685" dy="20" font-size="12">5707, 5712</tspan></text>
-<text x="912" y="380"><tspan x="912">Hull / assembly table</tspan><tspan x="912" dy="25" font-size="12">5714, 5715</tspan></text>
-<text x="890" y="515">Chairs / circulation</text>
-</g>
-<path d="M805 443q105-45 215 0-110 28-215 0Z" fill="none" stroke="#56776c" stroke-width="2"/>
-<text x="40" y="598" font-size="17" font-weight="bold">Wall and detail references</text>
-<text x="40" y="628" font-size="15">5693–5694 · taped wall diagram / rigging     5697–5701 · boards, tabletop details and whiteboard</text>
-<text x="40" y="657" font-size="15">5706 · table / wall detail     5717 · club display and wheel</text>
-<text x="40" y="710" font-size="14" fill="#806c48">Zone boundaries and orientation are inferred. These view clusters do not establish two separate rooms.</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-labelledby="title desc">
+  <title id="title">SailBot workshop layout</title>
+  <desc id="desc">Clock-face directions from the photographs arranged around the reconstructed room. The door is at six and eighteen, the TV at twelve, and the whiteboard and hull at fifteen. Approximate layout.</desc>
+  <rect width="900" height="700" fill="#f5efdf"/>
+  <g fill="#29372f" font-family="system-ui, sans-serif">
+    <text x="54" y="61" font-size="30" font-weight="650">SailBot workshop</text>
+    <text x="54" y="92" font-size="17">Photo directions from 06:00 to 18:00 · Approximate layout</text>
+    <rect x="226" y="160" width="448" height="424" rx="3" fill="#e8e6df" stroke="#555a51" stroke-width="4"/>
+    <g fill="#c4b6a7" stroke="#8a7767" stroke-width="2">
+      <rect x="241" y="173" width="309" height="53" rx="3"/>
+      <rect x="241" y="231" width="61" height="175" rx="3"/>
+      <rect x="241" y="413" width="61" height="128" rx="3"/>
+      <rect x="604" y="490" width="55" height="80" rx="3"/>
+      <rect x="600" y="234" width="29" height="213" rx="3" fill="#f7f6ee"/>
+      <path d="M577 240 Q606 347 578 443 Q548 428 546 350 Q545 279 577 240Z" fill="#f7f6ee"/>
+      <rect x="325" y="523" width="54" height="47" rx="3" fill="#8c8882"/>
+    </g>
+    <path d="M414 584h74" stroke="#ad784e" stroke-width="8"/>
+    <path d="M340 166h97" stroke="#333a3b" stroke-width="8"/>
+    <g font-size="16" font-weight="650">
+      <text x="450" y="142" text-anchor="middle">12:00 · TV and assembly bench</text>
+      <text x="72" y="304">09:00–11:00</text>
+      <text x="72" y="328" font-weight="400">Electronics bench</text>
+      <text x="72" y="458">06:45–08:45</text>
+      <text x="72" y="482" font-weight="400">Printer and rigging</text>
+      <text x="699" y="319">15:00</text>
+      <text x="699" y="343" font-weight="400">Whiteboard and hull</text>
+      <text x="699" y="522">17:00–17:15</text>
+      <text x="699" y="546" font-weight="400">Filament and shelves</text>
+      <text x="450" y="621" text-anchor="middle">06:00 / 18:00 · Door</text>
+      <text x="215" y="621" text-anchor="middle">17:45</text>
+      <text x="215" y="645" text-anchor="middle" font-weight="400">Refrigerator and coffee maker</text>
+    </g>
+  </g>
+</svg>

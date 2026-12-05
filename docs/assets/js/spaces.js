@@ -1,5 +1,6 @@
 import { buildAttendant } from "./attendants.js";
-import { buildSailbotExhibition, buildRenderExhibition } from "./exhibition-rooms.js";
+import { buildRenderExhibition } from "./exhibition-rooms.js";
+import { buildSailbotRoom } from "./sailbot-room.js";
 import { vectorLabel } from "./vector-label.js";
 import { vectorArtwork, placeVectorArtwork } from "./vector-art.js";
 import * as T from "three";
@@ -691,7 +692,7 @@ export function buildSpace(id) {
   root.name = `space-${id}`;
   root.position.x = 120;
   const outdoor = ["garden", "farmland", "benedum", "bellefield"].includes(id);
-  if (id !== "optics") shell(root, outdoor);
+  if (id !== "optics" && id !== "sailbot") shell(root, outdoor);
   ({
     kitchen,
     library,
@@ -705,7 +706,7 @@ export function buildSpace(id) {
     closet,
     benedum: (r) => campus(r),
     bellefield: (r) => campus(r, true),
-    sailbot: buildSailbotExhibition,
+    sailbot: buildSailbotRoom,
   })[id]?.(root);
   return root;
 }

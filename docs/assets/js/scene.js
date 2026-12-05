@@ -21,6 +21,7 @@ import { cameraPose } from "./camera.js";
 import { drawingPosition } from "./exhibit-layout.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createRoomWalk } from "./room-walk.js";
+import { sailbotObstacles } from "./sailbot-room.js";
 
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const lerp = T.MathUtils.lerp;
@@ -410,6 +411,7 @@ export class GalleryScene {
   }
   openSpace(id) {
     this.walk.reset();
+    if (id === "sailbot") this.walk.position.z = 3.8;
     this.reset();
     this.space = id === "cabinet" ? null : id;
     if (this.space && !this.spaceRoots.has(id)) {
@@ -1092,7 +1094,7 @@ export class GalleryScene {
         ? [[-5, 5, -2.25, 0.25], [-8, -4, -6.25, -3.75], [-3, 3, -7.5, -5],
            ...[[-9, -2.8], [-9, 2.8], [-9, 8.6], [9, -2.8], [9, 2.8]].map(([x, z]) => [x - 1.05, x + 1.05, z - 0.85, z + 0.85]),
            ...[-7.8, 7.8].flatMap((x) => [-5.7, 0, 5.7].map((z) => [x - 0.65, x + 0.65, z - 0.65, z + 0.65]))]
-        : [[-4, 4, -1.25, 1.25], [-10, 10, -6.75, -4.25], [-9.5, -6.5, -0.3, 2.3], [6.5, 9.5, 0.2, 1.8]];
+        : sailbotObstacles;
       this.walk.update(delta, obstacles);
       const { x, z, yaw, pitch } = this.walk.position;
       pose = {
