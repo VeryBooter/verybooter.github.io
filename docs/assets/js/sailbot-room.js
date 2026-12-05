@@ -23,7 +23,7 @@ export const sailbotObstacles = [
   [-8.1, 7.8, -8, -4.65],
   [6.75, 11.5, -5.5, 4.9],
   [5.9, 11.5, 6.5, 10.95],
-  [-7.9, -4.9, 8.3, 10.95],
+  [2.65, 4.65, 8.45, 10.45],
 ];
 
 function group(parent, name, position, yaw = 0) {
@@ -295,7 +295,7 @@ function whiteboardAndHull(root) {
 
 function doorAndStorage(root) {
   const entry = group(root, "17:00–06:00 · entry and storage", [0, 0, 10.82], Math.PI);
-  const door = group(entry, "Glass workshop door", [0, 0, 0]);
+  const door = group(entry, "Glass workshop door", [5.4, 0, 0]);
   box(door, 2.56, 5.31, 0.18, laminate, [0, 2.66, 0.03]);
   panel(door, 1.93, 3.43, [0, 2.95, 0.137],
     new URL("../images/sailbot/door-display.jpg", import.meta.url).href);
@@ -326,7 +326,7 @@ function doorAndStorage(root) {
     (color, i) => spool(filament, 0, 0.22 + 0.24 * i, 0, color),
   );
 
-  const appliances = group(entry, "Refrigerator, microwave and coffee maker", [6.35, 0, 1.38]);
+  const appliances = group(entry, "Refrigerator, microwave and coffee maker", [-3.65, 0, 1.38]);
   box(appliances, 1.91, 2.94, 1.81, rubber, [0, 1.47, 0]);
   box(appliances, 1.84, 1.94, 0.08, rubber, [0, 1.03, 0.925]);
   box(appliances, 1.84, 0.81, 0.08, rubber, [0, 2.47, 0.925]);
