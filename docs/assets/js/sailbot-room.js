@@ -35,10 +35,10 @@ function group(parent, name, position, yaw = 0) {
   return node;
 }
 
-function panel(parent, width, height, position, url) {
-  const surface = finish("#ecebe5", 0.58);
+function panel(parent, width, height, position, url, surface = finish("#ecebe5", 0.58)) {
   new T.TextureLoader().load(url, (texture) => {
     texture.colorSpace = T.SRGBColorSpace;
+    texture.anisotropy = 4;
     surface.map = texture;
     surface.needsUpdate = true;
   });
@@ -262,7 +262,8 @@ function whiteboardAndHull(root) {
   const wallSide = group(root, "15:00 · whiteboard and hull", [11.37, 0, -0.6], -Math.PI / 2);
   box(wallSide, 10.45, 4.75, 0.09, white, [0, 3.9, 0.035]);
   panel(wallSide, 10.36, 4.62, [0, 3.92, 0.088],
-    new URL("../images/sailbot/whiteboard.jpg", import.meta.url).href);
+    new URL("../images/sailbot/whiteboard-latex.png", import.meta.url).href,
+    new T.MeshBasicMaterial({ color: "#e5e5e0", toneMapped: false }));
   box(wallSide, 10.45, 0.09, 0.2, steel, [0, 1.51, 0.12]);
   binStack(wallSide, 5, -4.28, 0.79);
 

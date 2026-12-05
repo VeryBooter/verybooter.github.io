@@ -1,0 +1,142 @@
+% Transcription of the legible annotations in Sailbot展览.zip, 15.00v1.JPG.
+% The diagrams reproduce the visible notes schematically. Faint notes and
+% wiring whose endpoints cannot be read reliably are omitted.
+\documentclass[11pt]{article}
+\usepackage[paperwidth=460mm,paperheight=205mm,margin=10mm,top=26mm]{geometry}
+\usepackage{amsmath,amssymb,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{marker}{HTML}{243963}
+\definecolor{ruleink}{HTML}{BAC1C4}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\newcommand{\heading}[1]{{\large\bfseries #1}\par\vspace{2pt}}
+\newcommand{\checked}{\ensuremath{\boxtimes}}
+\newcommand{\unchecked}{\ensuremath{\square}}
+\begin{document}
+\pagecolor{white}\color{marker}
+\begin{minipage}[t]{.235\textwidth}
+\vspace{0pt}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[thick] (0,0) circle (10) (0,0) circle (7.6);
+  \foreach \a in {0,45,...,315}
+    \draw[thick,rotate=\a] (5,0) -- (14,0);
+  \node[fill=white,draw,rounded corners=1pt,font=\small\bfseries] at (0,0) {SailBot};
+\end{tikzpicture}
+\hfill\begin{tabular}[b]{l}11/4\\Door\\\textbf{AWESOME!}\end{tabular}
+
+\heading{Shopping list}
+Epoxy, calipers, assorted grit sandpaper, caulk, gloves (various sizes), Dolphin Glaze, Bondo.
+
+\fbox{\rule{0pt}{12pt}\quad\(||||\)\hspace{24mm}}\\
+Congratulations count
+
+\heading{Software Guys}
+\textbf{Priorities}
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item Aaron's code decipher
+\item Computer vision
+\item Navigation
+\item Improving
+\end{enumerate}
+\textbf{Computer vision}\par
+Use D457. Before arrival, test computer vision without it. Check YOLO, accuracy and precision across backgrounds such as clouds, sky and sea.
+
+\textbf{Navigation}\par
+Use YOLO to find objects. Estimate their relative positions, then map them using Tom's map. Show imprecision and inaccuracy on the map. Autodrive barely works at the moment. Use remote control.
+\end{minipage}\hfill
+{\color{ruleink}\vrule width .7pt}\hfill
+\begin{minipage}[t]{.395\textwidth}
+\vspace{0pt}
+\heading{Mech Projects \& Tasks}
+\[
+\begin{aligned}
+\mathrm{L.O.A.} &= (50.25 \pm 0.5)\,\mathrm{in}, &
+\mathrm{Beam} &= 10.1\,\mathrm{in}.
+\end{aligned}
+\]
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[thick] (0,16) .. controls (52,6) and (111,12) .. (147,22)
+    -- (147,6) .. controls (97,-9) and (47,-13) .. (0,10) -- cycle;
+  \foreach \station in {13,28,43,58,73,88,103,118,133}
+    \draw[densely dotted] (\station,13) -- (\station,-1);
+  \draw[dashed] (0,7)--(157,7) node[right,font=\small]{LWL};
+  \draw[thick] (71,12) -- (71,21) -- (73,21) -- (73,12);
+\end{tikzpicture}
+\par\medskip
+\begin{minipage}[t]{.48\linewidth}
+\heading{Hull}
+\textbf{Exterior}\\
+Design, CFD, calculations (CE, WL), MATLAB script.
+
+\textbf{Interior}\\
+Keel mount design, rudder mount design, ribs.
+
+\heading{Keel}
+Stem design, bulb build, bulb and stem attachment, stem structure analysis.
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}
+\heading{Mechanism}
+\begin{tabular}{@{}ll@{}}
+Sail & Sketch, housing\\
+Jib & Sketch, housing\\
+Rudder & Sketch, housing
+\end{tabular}
+
+\heading{3D Print}
+\begin{tabular}{@{}ll@{}}
+\checked\ Part 7   & \unchecked\ Part 4-2\\
+\checked\ Part 6   & \checked\ Part 3-1\\
+\checked\ Part 5-1 & \checked\ Part 3-2\\
+\checked\ Part 5-2 & \checked\ Part 2-1\\
+\unchecked\ Part 4-1 & \checked\ Part 2-2\\
+\checked\ Part 1 &
+\end{tabular}
+
+\heading{Control Box}
+Brainstorm (cooling), design.
+\end{minipage}
+\end{minipage}\hfill
+{\color{ruleink}\vrule width .7pt}\hfill
+\begin{minipage}[t]{.30\textwidth}
+\vspace{0pt}
+\heading{SailBot Controls}
+\begin{tikzpicture}[
+  x=1mm,y=1mm, font=\small,
+  device/.style={draw, rounded corners=1pt, minimum height=8mm, inner sep=3pt},
+  link/.style={-{Latex[length=2mm]}}]
+  \node[device] (camera) at (9,0) {Camera};
+  \node[device] (wind) at (42,0) {Wind vane};
+  \node[device] (pi) at (9,-19) {Pi 5};
+  \node[device] (pico) at (42,-19) {Pico 2};
+  \node[device] (imu) at (74,-19) {IMU};
+  \node[device] (gps) at (99,-19) {GPS};
+  \draw[link] (camera) -- (pi);
+  \draw[link] (wind) -- (pico);
+  \draw[link] (pi) -- (pico);
+
+  \node[device,align=center] (battery) at (15,-47) {Battery\\\(15\text{--}18\,\mathrm{V}\)\\\(19\,\mathrm{Ah}\)};
+  \node[device] (five) at (48,-42) {\(5\,\mathrm{V}\)};
+  \node[device] (seven) at (48,-58) {\(7.4\,\mathrm{V}\)};
+  \node[device] (spare) at (48,-73) {\(5\,\mathrm{V}\)};
+  \node[device] (jib) at (92,-49) {Jib};
+  \node[device] (main) at (92,-60) {Main};
+  \node[device] (rudder) at (92,-71) {Rudder};
+  \draw (battery.north) -- ++(0,5) coordinate (supply)
+    -- node[above,font=\scriptsize]{10 A fuse} (five.west);
+  \draw (supply) -- (31,-42) |- (seven.west);
+  \draw (31,-42) |- (spare.west);
+  \draw (five.east) -- node[below,font=\scriptsize]{6 A} (99,-42) -- (gps);
+  \draw (pico.south) -- (42,-37) -| (59,-42);
+  \draw (imu) -- (74,-42);
+  \draw (seven.east) -- (68,-58) |- (jib.west);
+  \draw (68,-58) |- (main.west);
+  \draw (68,-58) |- (rudder.west);
+\end{tikzpicture}
+\par
+\textbf{Signal labels}\quad RX, TX, SCK, CS, GND, \(5\,\mathrm{V}\), PWM 1, PWM 2.
+\par\smallskip
+\footnotesize Transcribed from the workshop whiteboard. The wiring sketch shows the legible blocks and connections.
+\end{minipage}
+\end{document}
