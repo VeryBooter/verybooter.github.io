@@ -1,4 +1,4 @@
-export function createRoomWalk(canvas, enabled) {
+export function createRoomWalk(canvas, enabled, bounds = [-10.8, 10.8, -7.2, 10.5]) {
   canvas.tabIndex = 0;
   const keys = new Set();
   const position = { x: 0, z: 7, yaw: 0, pitch: 0 };
@@ -46,9 +46,9 @@ export function createRoomWalk(canvas, enabled) {
       const dz = (-forward * Math.cos(position.yaw) - right * Math.sin(position.yaw)) * step;
       const clearAt = (x, z) => !obstacles.some(([left, rightEdge, back, front]) =>
         x > left - 0.3 && x < rightEdge + 0.3 && z > back - 0.3 && z < front + 0.3);
-      const x = Math.max(-10.8, Math.min(10.8, position.x + dx));
+      const x = Math.max(bounds[0], Math.min(bounds[1], position.x + dx));
       if (clearAt(x, position.z)) position.x = x;
-      const z = Math.max(-7.2, Math.min(10.5, position.z + dz));
+      const z = Math.max(bounds[2], Math.min(bounds[3], position.z + dz));
       if (clearAt(position.x, z)) position.z = z;
       return position;
     },

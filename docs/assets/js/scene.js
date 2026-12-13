@@ -54,6 +54,10 @@ export class GalleryScene {
     this.spaceRoots = new Map();
     this.space = null;
     this.walk = createRoomWalk(canvas, () => ["optics", "sailbot"].includes(this.space));
+    this.galleryWalk = createRoomWalk(canvas, () => !this.space &&
+      this.entryProgress === 1 && this.entryTarget === 1 && !this.active && !this.viewTransition,
+      [-12.3, 12.3, -32.1, -6]);
+    this.galleryWalkReady = false;
     this.spaceAngle = 0;
     this.onVisitSpace = onVisitSpace;
     this.onSpaceObject = onSpaceObject;
@@ -410,6 +414,8 @@ export class GalleryScene {
     updateDaylight(this);
   }
   openSpace(id) {
+    this.galleryWalk.reset();
+    this.galleryWalkReady = false;
     this.walk.reset();
     if (id === "sailbot") this.walk.position.z = 3.8;
     this.reset();
@@ -458,6 +464,8 @@ export class GalleryScene {
     };
   }
   setView(view, animate = true) {
+    this.galleryWalk.reset();
+    this.galleryWalkReady = false;
     this.view = view;
     this.viewTransition =
       animate && this.preferences.motion
@@ -470,6 +478,8 @@ export class GalleryScene {
         : null;
   }
   beginExit() {
+    this.galleryWalk.reset();
+    this.galleryWalkReady = false;
     this.exitCamera = {
       position: this.camera.position.clone(),
       quaternion: this.camera.quaternion.clone(),
@@ -1049,6 +1059,29 @@ export class GalleryScene {
     );
     if (this.entryProgress === 1)
       pose = roomViewPose(this.view, this.mobile, innerWidth < 600);
+    if (!this.space && this.entryProgress === 1 && this.entryTarget === 1) {
+      if (!this.galleryWalkReady) {
+        const [x, y, z] = pose.position;
+        const [tx, ty, tz] = pose.target;
+        Object.assign(this.galleryWalk.position, {
+          x, z, yaw: Math.atan2(x - tx, z - tz),
+          pitch: Math.atan2(ty - y, Math.hypot(tx - x, tz - z)),
+        });
+        this.galleryWalkReady = true;
+      }
+      this.galleryWalk.update(delta, [
+        [-5.85, 1.45, -28.8, -24.3], // Cabinet, including open doors.
+        [1.0, 7.2, -31.8, -31.1], // Mirror surface.
+        [-5.4, -3.6, -28.7, -26.7], // Lamp pedestal.
+        [1.7, 3.3, -29.0, -27.4], // Standing exhibit.
+      ]);
+      const { x, z, yaw, pitch } = this.galleryWalk.position;
+      const y = pose.position[1];
+      pose = { ...pose, position: [x, y, z], target: [
+        x - Math.sin(yaw) * Math.cos(pitch),
+        y + Math.sin(pitch), z - Math.cos(yaw) * Math.cos(pitch),
+      ] };
+    }
     if (this.space) {
       const outdoor = ["garden", "farmland", "benedum", "bellefield"].includes(
         this.space,
@@ -1220,6 +1253,7 @@ export class GalleryScene {
     this.mirror.userData.dispose();
     this.studioEnvironmentTarget.dispose();
     this.walk.dispose();
+    this.galleryWalk.dispose();
     this.renderer.dispose();
   }
 }
