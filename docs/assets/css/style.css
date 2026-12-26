@@ -2457,3 +2457,12 @@ body:not(.no-webgl) .intro-copy { left: 18%; width: 23%; color: #263c30; }
 #project-dialog:has(.voxelcraft-computer) #detail-category { display: none; }
 #project-dialog:has(.voxelcraft-computer) #detail-title { font-size: 2rem; margin: 0 0 8px 24px; }
 #project-dialog:has(.voxelcraft-computer) #detail-summary { margin: 0 0 12px 24px; font-size: 1rem; }
+
+/* Maintenance: a parallel text entry preserves the three-button cabinet panel. */
+#text-index { width: min(680px, 92vw); max-height: 85dvh; overflow: auto; padding: 28px; color: #263c30; background: #f5efdf; border: 1px solid #bda878; }
+#text-index p { line-height: 1.6; }
+#text-project-list { display: grid; gap: 8px; margin-top: 16px; }
+#text-project-list button, #focus-scene { min-height: 44px; padding: 10px; text-align: left; color: inherit; background: #efe6ce; border: 1px solid #bda878; }
+#project-dossier dt { font-weight: 600; margin-top: 12px; }
+#project-dossier dd { margin: 4px 0 0; line-height: 1.5; }
+.voxelcraft-computer button { min-height: 44px; padding: 8px 12px; }

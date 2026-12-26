@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "path": "/#project/rocket",
+      "space": "gallery",
+      "dialog": true
+    },
+    {
+      "path": "/personal-website/#room/library",
+      "space": "library",
+      "dialog": false
+    },
+    {
+      "path": "/#gallery",
+      "space": "gallery",
+      "dialog": false
+    }
+  ],
+  "slide": "2 / 2",
+  "outside": "courtyard",
+  "errors": [],
+  "failed": []
+}

@@ -1,14 +1,104 @@
-# verybooter.github.io
+# House of Curiosities · Kevin Li
 
-Personal website of Kevin Li
+An existing Vite/Three.js classical museum: walk-in architecture, a hinged collection cabinet, procedural exhibits, framed artwork, attendants, planar mirrors, lighting and room navigation. Maintenance preserves this design; this is not a replacement website.
 
-A Three.js cabinet of curiosities inspired by the accompanying personal design sketches. Twelve interactive objects connect engineering, software, design, and everyday interests in a stylized classical gallery.
+## Run locally
+
+Requires Node.js 20.19+ (CI uses Node 22).
 
 ```sh
 npm ci
 npm run dev
+# http://127.0.0.1:5173/
 ```
 
-See [the customization guide](TEMPLATE.md) for content editing, controls, testing, production builds, and GitHub Pages deployment. Source lives in `docs/`; production output is generated into `dist/`.
+Use Vite, not file:// or Live Server: the source imports npm modules. `/#room/cabinet` and `/#gallery` enter the gallery; `/#project/rocket` opens a project directly. Stop the server with Ctrl+C.
 
-The main House of Curiosities keeps seven career/making rooms. The other seven home, arts, and leisure rooms live at `/personal-website/`. Both use one viewport with explicit room navigation. `npm run build` prepares both entry addresses for GitHub Pages.
+```sh
+npm run build
+npm run preview
+# http://127.0.0.1:4179/ — separate from the game's port 4173
+```
+
+## Controls and text access
+
+- The physical entrance and Gallery menu enter the museum. Click a cabinet handle to toggle the doors and an object to inspect it.
+- **Gallery → Project index & controls** provides the parallel text index and instructions. The keyboard skip link opens it directly. This does not reinstate the removed numbered cabinet panel.
+- Focus/click the scene for WASD or arrow-key walking in Gallery, Render Room and SailBot. Drag to look. Movement pauses for dialogs and transitions; keyboard navigation elsewhere is not intercepted.
+- Touchscreen navigation is available through the text index, menus and map. Touch walking controls are not implemented; physical mobile-device acceptance remains outstanding.
+- Escape closes native dialogs/inspections. Outside returns to the courtyard. The sun/moon button changes lighting. Other archived weather/replay controls remain in source but are hidden by the existing design.
+- The archived opening is disabled. Roman, Butler and Fox girl remain selectable; VoxelCraft/Kichua handoffs take 2500 ms. Most other exhibit sequences take 750 ms. Effect/display/interactive exhibits do not all open a story window.
+
+The six career room IDs are `cabinet`, `museum`, `optics`, `benedum`, `bellefield`, `sailbot`. The current simplified visual map intentionally presents only Gallery, Render Room and SailBot. Other career rooms retain direct routes. The separate `/personal-website/` entry contains seven home/arts rooms and initially opens Library. This boundary is navigation organization, not authentication or privacy protection.
+
+## Source structure
+
+- `docs/index.html`: semantic page, dialogs, controls and text access.
+- `docs/assets/css/style.css`: museum styling and responsive rules; historical overrides remain under review.
+- `docs/assets/js/main.js`: DOM behavior, routing, preferences and scene integration.
+- `catalogue.js`: 13 catalogue records (01–12 plus research R), links, animation modes and unverified dossier fields.
+- `controller.js`: transition state/timer ownership; `preferences.js`: safe storage.
+- `scene.js`: camera/state updates, raycasting, animation and render loop.
+- `building.js`, `models.js`, `ornaments.js`, `attendants.js`: existing architecture, objects and actors.
+- `spaces.js`, `space-catalogue.js`, `exhibition-rooms.js`, `sailbot-room.js`, `palace.js`: room construction and materials.
+- `planar-mirror.js`: live planar reflection; `mirror-capture.js` is an older cube implementation retained for reference/tests and not the active mirror.
+- `room-walk.js`, `camera.js`, `room-views.js`: input, collision and camera paths.
+- `projector.js`, `vector-art.js`, `vector-label.js`, ceramic/art modules: slide controls and existing vector/procedural artwork.
+- `voxelcraft-embed.js`: explicit public/local game boundary and iframe cleanup.
+- `scripts/`: checks, builds, asset preparation and repeatable runtime sampling.
+- `test/`: Node unit/DOM tests; `e2e/`: Playwright browser tests.
+- `integrations/voxelcraft/`: independently copied Java game source, original license and documentation; see [integration notes](integrations/README.md).
+
+## Project information
+
+All catalogue entries are currently marked `placeholder: true`; `dossier` has `goal`, `role`, `implementation`, `results`, `status` and a verification marker. Null means awaiting verified author input. Existing names, descriptions and links are not proof of a role, affiliation, award or result. Verify them before clearing placeholders. [Customization guide](TEMPLATE.md).
+
+## VoxelCraft: local versus public
+
+```sh
+npm run voxelcraft
+# Java service: http://127.0.0.1:4173
+```
+
+Requires the game's documented JDK/toolchain. In local website development the computer exhibit connects to this service. On a public hostname it shows a deployment explanation and connects only after **Connect to my local game**. Browser local-network/mixed-content restrictions may still prevent embedding. An iframe loading does not prove the game is healthy; the status text explains how to open/check it directly. Closing the exhibit removes the iframe and its status timer.
+
+GitHub Pages serves static files and cannot run Java. No game backend or external service is deployed by this project audit. Java gameplay/backend tests were not rerun in this maintenance pass.
+
+## Verification
+
+```sh
+npm run check
+npm test
+npx playwright install chromium
+npm run test:acceptance
+npm run build
+```
+
+`test:acceptance` runs the maintained local acceptance set, using a separate Vite server on port 5174. For installed Chrome: `PLAYWRIGHT_CHANNEL=chrome npm run test:acceptance`.
+
+`npm run test:browser` still runs **all** browser suites. Several historical tests refer to removed controls, old map counts and cube-reflection metrics; the full suite is currently not green. It is deliberately retained and documented, not silently filtered from the default command. CI gates on the explicitly maintained acceptance set plus all Node tests and the build. Linux GitHub Actions execution must still be confirmed after a separately approved push.
+
+Screenshots/traces/reports are ignored under `artifacts/`. See [maintenance report](maintenance/audit/REPORT.md), [architecture](maintenance/audit/ARCHITECTURE.md) and [plan](maintenance/audit/PLAN.md) for evidence and limitations.
+
+## Performance and assets
+
+`galleryDiagnostics()` exposes main-loop frame times and CPU-side mirror submission counters. Neither FPS nor `baked` validates the reflection pixels or measures GPU completion. The current mirror remains full drawing-buffer resolution with four samples; it still updates when rendered. No quality reduction or on-demand renderer was introduced.
+
+With the dev server running, reproduce three warm-up/sample rounds at 1440×900, DPR 1:
+
+```sh
+node scripts/audit-runtime.mjs sample
+# artifacts/audit/performance-sample.json
+```
+
+Headless samples are not physical-device acceptance, dedicated GPU timings, process memory or VRAM measurements. Resource caching and concurrent workloads affect results. GPU/process memory and long-session leak testing remain outstanding.
+
+Fonts are locally bundled. Photos, supplied film and source assets remain in place. The film is assigned only when visiting Cinema; room roots are built on demand then retained. The supplied film is about 42 MB; optimization/transcoding requires agreement on quality and master-version differences. No artwork was recompressed in this pass.
+
+Generated `dist/`, `node_modules/`, browser artifacts, Gradle/build/bin outputs and `.class` files are ignored. 167 previously tracked Java .class files were removed from the index only; local files remain. Thirteen copied bin resources remain tracked pending source/resource comparison. Adding ignore rules alone does not remove tracked files.
+
+## GitHub Pages
+
+`.github/workflows/deploy.yml` builds from `docs/` and publishes **dist/** through GitHub Actions on `main` or manual dispatch. `scripts/prepare-pages.mjs` generates the separate personal entry using shared hashed assets. `base: "/"` is for the root user site; subpath hosting needs a separately reviewed base-path change. In repository Settings → Pages choose GitHub Actions, not the unbuilt docs folder.
+
+This maintenance pass does not push, change repository settings or deploy. The local working tree is the reviewable deliverable.

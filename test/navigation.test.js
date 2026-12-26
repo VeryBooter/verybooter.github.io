@@ -109,7 +109,7 @@ test("all twelve exhibits remain usable without WebGL and restore focus", async 
     assert.equal($("#project-dialog").open, true);
     assert.equal($("#detail-title").textContent, project.title);
     assert.equal(w.location.hash, `#project/${project.id}`);
-    assert.equal($("#placeholder-label").hidden, project.id === "voxelcraft");
+    assert.equal($("#placeholder-label").hidden, false);
     assert.equal($("#detail-links").children.length, project.links.length);
     if (project.id === "voxelcraft")
       assert.equal($(".voxelcraft-computer iframe").src, "http://127.0.0.1:4173/");

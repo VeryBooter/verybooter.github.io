@@ -3,6 +3,7 @@ import {
   roomsForCollection,
   collectionForRoom,
 } from "./space-catalogue.js";
+import { mountVoxelcraft } from "./voxelcraft-embed.js";
 import { mountProjector } from "./projector.js";
 import { projects, getProject, projectFromHash } from "./catalogue.js";
 import { GalleryController } from "./controller.js";
@@ -134,8 +135,18 @@ const controller = new GalleryController({
       clearTimeout(actionTimer);
       $("#exhibit-actions").hidden = true;
       $("#object-label").hidden = true;
-      if (previousFocus?.isConnected)
-        previousFocus.focus({ preventScroll: true });
+      if (previousFocus?.isConnected) {
+        const parentDialog = previousFocus.closest("dialog");
+        const target = parentDialog && !parentDialog.open
+          ? document.querySelector('#room-navigation a[href="#gallery"]')
+          : previousFocus;
+        target.focus({ preventScroll: true });
+        // Hash history traversal can reset focus after popstate listeners return.
+        window.requestAnimationFrame(() => {
+          if (controller.state === "gallery" && target.isConnected && !document.querySelector("dialog[open]"))
+            target.focus({ preventScroll: true });
+        });
+      }
     }
   },
 });
@@ -172,6 +183,28 @@ for (const project of projects) {
     button.classList.add("research-entry");
     $("#research-index").append(button);
   } else index.append(button);
+}
+function openTextIndex(event) {
+  event?.preventDefault();
+  $("#gallery-menu").close();
+  if (!$("#text-index").open) $("#text-index").showModal();
+}
+$("#open-project-index").addEventListener("click", openTextIndex);
+$(".skip-link").addEventListener("click", openTextIndex);
+$("#focus-scene").addEventListener("click", () => {
+  $("#text-index").close();
+  $("#scene").focus({ preventScroll: true });
+});
+for (const project of projects) {
+  const button = document.createElement("button");
+  button.dataset.indexProject = project.id;
+  button.textContent = `${project.number} · ${project.title} — ${project.subtitle}`;
+  button.addEventListener("click", () => {
+    button.focus({ preventScroll: true });
+    openProject(project.id);
+    $("#text-index").close();
+  });
+  $("#text-project-list").append(button);
 }
 function showLabel(id) {
   const label = $("#object-label");
@@ -260,8 +293,14 @@ for (const button of document.querySelectorAll("[data-attendant]")) {
       );
   });
 }
-function renderDetail(project) {
+let disposeComputer;
+function removeComputer() {
+  disposeComputer?.();
+  disposeComputer = null;
   $(".voxelcraft-computer")?.remove();
+}
+function renderDetail(project) {
+  removeComputer();
   $("#detail-number").textContent = project.number;
   $("#detail-category").textContent = `${project.number} / ${project.category}`;
   $("#detail-title").textContent = project.title;
@@ -270,20 +309,23 @@ function renderDetail(project) {
   if (project.id === "voxelcraft") {
     const computer = document.createElement("section");
     computer.className = "voxelcraft-computer";
-    const screen = document.createElement("iframe");
-    screen.title = "VoxelCraft — live Java game";
-    screen.src = "http://127.0.0.1:4173";
-    screen.allow = "fullscreen";
-    const instructions = document.createElement("p");
-    instructions.textContent = "Click the screen to play · WASD move · Space jump · Esc release mouse. Start the local game with npm run voxelcraft.";
-    computer.append(screen, instructions);
+    disposeComputer = mountVoxelcraft(computer);
     $("#detail-body").append(computer);
   }
   $("#placeholder-label").hidden = !project.placeholder;
   if (project.id === "voxelcraft") {
-    $("#placeholder-label").hidden = true;
-    $("#detail-summary").textContent = "VoxelCraft · Live game";
+    $("#detail-summary").textContent = "VoxelCraft · Local Java game";
   }
+  $("#project-dossier")?.remove();
+  const dossier = document.createElement("dl");
+  dossier.id = "project-dossier";
+  for (const [key, label] of Object.entries({ goal: "Goal", role: "Personal contribution", implementation: "Technical implementation", results: "Actual results", status: "Development status" })) {
+    const term = document.createElement("dt"), value = document.createElement("dd");
+    term.textContent = label;
+    value.textContent = project.dossier[key] || "Awaiting verified information from the author.";
+    dossier.append(term, value);
+  }
+  $("#detail-body").after(dossier);
   $("#detail-links").replaceChildren();
   for (const link of project.links) {
     try {
@@ -314,7 +356,7 @@ function openProject(id, { fromRoute = false, animate = true } = {}) {
   directStory = fromRoute && !animate;
   if (dialog.open) dialog.close();
   if (controller.state !== "transition")
-    previousFocus = document.activeElement?.matches("[data-project]")
+    previousFocus = document.activeElement?.matches("[data-project], [data-index-project]")
       ? document.activeElement
       : document.querySelector(`[data-project="${id}"]`);
   if (!["lamp", "satellite", "drawing"].includes(id)) {
@@ -334,7 +376,7 @@ function openProject(id, { fromRoute = false, animate = true } = {}) {
   );
 }
 function closeProject() {
-  $(".voxelcraft-computer")?.remove();
+  removeComputer();
   controller.back();
   if (routeOwned && projectFromHash(location.hash)) {
     routeOwned = false;
@@ -343,6 +385,11 @@ function closeProject() {
     history.replaceState(null, "", "#gallery");
 }
 function applyRoute() {
+  if (location.hash === "#gallery") {
+    if (controller.activeId) controller.back();
+    if (scene?.space || locationProgress !== 1) arriveInside();
+    return;
+  }
   const room = /^#room\/([a-z-]+)$/.exec(location.hash)?.[1];
   if (room) {
     visitSpace(room, true);
@@ -367,7 +414,9 @@ dialog.addEventListener("cancel", (e) => {
   e.preventDefault();
   closeProject();
 });
-dialog.addEventListener("close", () => $(".voxelcraft-computer")?.remove());
+dialog.addEventListener("close", () => {
+  if (!dialog.open) removeComputer();
+});
 dialog.addEventListener("click", (e) => {
   if (e.target === dialog) {
     const r = dialog.getBoundingClientRect();
@@ -868,6 +917,7 @@ try {
 // The opening is sealed for safekeeping. Start directly on the courtyard.
 if (initialProject?.id === "sailbot") visitSpace("sailbot", true);
 else if (initialRoom) visitSpace(initialRoom, true);
+else if (location.hash === "#gallery") arriveInside();
 else if (collection === "personal") visitSpace("library", true);
 if (!initialProject && !initialRoom && collection === "career") {
   entrance.hidden = true;

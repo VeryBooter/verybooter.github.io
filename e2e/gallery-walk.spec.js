@@ -6,6 +6,7 @@ test("gallery walking respects cabinet collision, dialogs, and cabinet clicks", 
   await page.waitForTimeout(800);
   const camera = () => page.evaluate(() => galleryDiagnostics().cameraPosition);
   const initial = await camera();
+  await page.locator("#scene").focus();
   await page.keyboard.down("KeyW");
   await page.waitForTimeout(650);
   await page.keyboard.up("KeyW");

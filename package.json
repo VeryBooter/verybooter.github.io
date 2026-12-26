@@ -10,7 +10,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "check": "node scripts/check.mjs",
     "test": "node --test test/*.test.js",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:acceptance": "playwright test e2e/maintenance.spec.js e2e/current-request.spec.js e2e/gallery-walk.spec.js"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",

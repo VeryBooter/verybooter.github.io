@@ -1,0 +1,566 @@
+[
+  {
+    "file": ".github/workflows/deploy.yml",
+    "lines": 64,
+    "sha256": "dca8c31ad81aac781fb8f0f7bffd01ddf4e6c76af951bc5d848e71cc996a8a9c",
+    "imports": []
+  },
+  {
+    "file": ".vscode/tasks.json",
+    "lines": 24,
+    "sha256": "420931bac9b55b7e213da3d7daf7e325a86a4dc2eed45fa812dbf5315deb18b7",
+    "imports": []
+  },
+  {
+    "file": "README.md",
+    "lines": 104,
+    "sha256": "a6adf1423ac15ed44a1f75ebfe7875736afb4509d5735c5badefc2b7d8a52697",
+    "imports": []
+  },
+  {
+    "file": "TEMPLATE.md",
+    "lines": 30,
+    "sha256": "cd17f5eeca7497ae76f654d95aeae2b8d36fb0e30b5baf93bbf95b638edb27e6",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/css/style.css",
+    "lines": 2468,
+    "sha256": "c8a569e5a9279a016f15767b4e3fe1f65adbf2fe4622ede5d428c39a6bd9a3ec",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/fonts/helvetiker_regular.typeface.json",
+    "lines": 1,
+    "sha256": "d5c5467690f74061179a292af83bd85c4c551e0f106b2af99714f11184c96981",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/attendants.js",
+    "lines": 437,
+    "sha256": "4a40f6a8ed066e6c93b2267ad196344d9e06ab07ed85f05baaf13095e72d6891",
+    "imports": [
+      "three"
+    ]
+  },
+  {
+    "file": "docs/assets/js/building.js",
+    "lines": 185,
+    "sha256": "5012e992673545d438b41e8d216ecea967499fadd047be92a6cc67697f49bc32",
+    "imports": [
+      "three"
+    ]
+  },
+  {
+    "file": "docs/assets/js/camera.js",
+    "lines": 47,
+    "sha256": "5d5e84b456999fee034ca3602ccb70020c49d20f968101bd6a4285156f54c958",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/catalogue.js",
+    "lines": 174,
+    "sha256": "bcb469f6fa6538f537a2dcffec97a89fc9af51df7499182ed6f30cbc103446a2",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/ceramic-displays.js",
+    "lines": 55,
+    "sha256": "4158c8eca79a4141b20a5fd1e811a5ccc67bf5365feb77417f98c5ce79939b7e",
+    "imports": [
+      "three",
+      "./models.js",
+      "./ceramic-materials.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/ceramic-materials.js",
+    "lines": 135,
+    "sha256": "74aeaff1395d32c619ad96e1f54d06b49abd3408883296272a3545446bab71bd",
+    "imports": [
+      "three",
+      "three/addons/loaders/SVGLoader.js",
+      "three/addons/utils/BufferGeometryUtils.js",
+      "three/addons/modifiers/TessellateModifier.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/controller.js",
+    "lines": 32,
+    "sha256": "c542166be88416327fc8fd003027e691bfc24e0f2abbc7eb67d96fb5e43d6f1a",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/daylight.js",
+    "lines": 171,
+    "sha256": "5c838d8ad5aa89645de7b5a70d98fa2611aded66b828ae6791794ad41adadd0e",
+    "imports": [
+      "three",
+      "three/addons/objects/Sky.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/exhibit-layout.js",
+    "lines": 2,
+    "sha256": "707bb63fb83ddd836f3a5e414c6e641a681c627692c118a523c913d6ae648fd8",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/exhibition-rooms.js",
+    "lines": 104,
+    "sha256": "fcb63a7d291f7d10baf5df7ef9a8b9333e739e680b02e1c5a95c60cbb817c3f2",
+    "imports": [
+      "three",
+      "./models.js",
+      "./planar-mirror.js",
+      "./ceramic-displays.js",
+      "./palace.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/house-sequence.js",
+    "lines": 95,
+    "sha256": "164be88f58c9684bd0b28ee226064160e63ff0393644475f5aef9a71e136a1f8",
+    "imports": [
+      "three"
+    ]
+  },
+  {
+    "file": "docs/assets/js/interior.js",
+    "lines": 175,
+    "sha256": "56a5b17524c742d20d1a75eaaddcf2e051fe5b047dc66814011ea9edde9df490",
+    "imports": [
+      "three",
+      "./planar-mirror.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/main.js",
+    "lines": 1087,
+    "sha256": "699e7ca9bfe1a711002100fc948ad2b1b4b9e14462586e62379cf03ebc7cdf84",
+    "imports": [
+      "./space-catalogue.js",
+      "./voxelcraft-embed.js",
+      "./projector.js",
+      "./catalogue.js",
+      "./controller.js",
+      "./preferences.js",
+      "./map-art.js",
+      "./panel-drag.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/map-art.js",
+    "lines": 29,
+    "sha256": "8278b8230434fb2a8b5c278b49a7e2998beaa6eea458ad04159ce507bf55c236",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/mirror-capture.js",
+    "lines": 101,
+    "sha256": "4b50c0adffcb82ca063c14aef9ed3edbee9108a02b13e88e0e7a59d6c3f80a38",
+    "imports": [
+      "three"
+    ]
+  },
+  {
+    "file": "docs/assets/js/models.js",
+    "lines": 750,
+    "sha256": "336232411c55d1b2f187044c9b9385ef1185eee87929ac6ec9fb5e2e2bcedac4",
+    "imports": [
+      "three",
+      "./building.js",
+      "./ornaments.js",
+      "./exhibit-layout.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/ornaments.js",
+    "lines": 128,
+    "sha256": "e89683b3148693085d4c92d9ec7b1c92aad398b53cb4972f68aec3525aa05aeb",
+    "imports": [
+      "three"
+    ]
+  },
+  {
+    "file": "docs/assets/js/palace-art.js",
+    "lines": 35,
+    "sha256": "b53dac17b5f52cbf2113422be2d7729f581733d701b6a578538e10cc687bf2e6",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/palace.js",
+    "lines": 131,
+    "sha256": "2415e2b7793c77607b3b54defab05f52502ec1bbca0e960e264415d8b3c8cc99",
+    "imports": [
+      "three",
+      "./models.js",
+      "./palace-art.js",
+      "./vector-art.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/panel-drag.js",
+    "lines": 23,
+    "sha256": "8e176c1f66b5798cd43d6c9bc99723217186203c28a23a58b89ea142b700444e",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/planar-mirror.js",
+    "lines": 65,
+    "sha256": "41c9749a82bab7b7f8c0542a3a0506926f2ca749435874be414495474734e9d8",
+    "imports": [
+      "three",
+      "three/addons/objects/Reflector.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/preferences.js",
+    "lines": 33,
+    "sha256": "1f2ab343dada65d4e41a591e91406bfd27c730b875fef3a58bbfa5638333e897",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/projector.js",
+    "lines": 53,
+    "sha256": "6d0e7cf8bc1269a7f716303cf6519b98b91d49869337df0488938cc28aa2b08f",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/room-views.js",
+    "lines": 21,
+    "sha256": "b15a14e2c22c0f90a54faac9d79ccac1e73b4a280d1c3ea0d13ced033cd2b1e3",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/room-walk.js",
+    "lines": 65,
+    "sha256": "288a3377575d60374642135305b72bf6db532f9285c8213c7f727888f10da476",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/sailbot-room.js",
+    "lines": 356,
+    "sha256": "88ded51b35a42f80a784c20ddc61c449642e11cb29b932acaff736993318f180",
+    "imports": [
+      "three",
+      "./models.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/scene.js",
+    "lines": 1259,
+    "sha256": "515ac2bc1e7b799e178dedd067a461145e5908826d5a3bb16325694f85d7a24b",
+    "imports": [
+      "./spaces.js",
+      "./room-views.js",
+      "./weather.js",
+      "./attendants.js",
+      "./interior.js",
+      "./daylight.js",
+      "./house-sequence.js",
+      "three",
+      "three/addons/renderers/CSS3DRenderer.js",
+      "three/addons/loaders/SVGLoader.js",
+      "./models.js",
+      "./camera.js",
+      "./exhibit-layout.js",
+      "three/addons/environments/RoomEnvironment.js",
+      "./room-walk.js",
+      "./sailbot-room.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/space-catalogue.js",
+    "lines": 96,
+    "sha256": "fc59feeedcdbcfdd91a1f6531422359ec911c8a3efb2f020410e450bc1975628",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/spaces.js",
+    "lines": 716,
+    "sha256": "9d8cd02f31c93fea5dd19f968d891abb2ed44af04e38a0bde467346778985ef2",
+    "imports": [
+      "./attendants.js",
+      "./exhibition-rooms.js",
+      "./sailbot-room.js",
+      "./vector-label.js",
+      "./vector-art.js",
+      "three",
+      "./models.js",
+      "./space-catalogue.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/vector-art.js",
+    "lines": 80,
+    "sha256": "f5937d3a6d96a23bae13fa0bf8b1685a81bad64723f50454df139bdeab1509d7",
+    "imports": [
+      "three",
+      "three/addons/loaders/SVGLoader.js",
+      "three/addons/modifiers/TessellateModifier.js",
+      "three/addons/utils/BufferGeometryUtils.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/vector-label.js",
+    "lines": 27,
+    "sha256": "8eb4c5dc3ba14f66a080f1992f8b7e812f755696f9c587ffdbc72515143fffe1",
+    "imports": [
+      "three",
+      "three/addons/loaders/FontLoader.js"
+    ]
+  },
+  {
+    "file": "docs/assets/js/voxelcraft-embed.js",
+    "lines": 32,
+    "sha256": "9f3f76d7f534d56a2bbbec8d20fc273df9968e2a980ada4c20d644c5ba4dde58",
+    "imports": []
+  },
+  {
+    "file": "docs/assets/js/weather.js",
+    "lines": 37,
+    "sha256": "0542570b40bcd9ff38596bc6c59c9046a75275a7042ba0aa7905d65bf1f730fe",
+    "imports": [
+      "three"
+    ]
+  },
+  {
+    "file": "docs/index.html",
+    "lines": 502,
+    "sha256": "d264c1386c5ded480750ca20fa6d5438cf6f18a6e920a86574187bc06902bf05",
+    "imports": []
+  },
+  {
+    "file": "docs/posts/README.md",
+    "lines": 3,
+    "sha256": "c17d1f0c87e6c049c2b5804db15487218eb49b40a9905f6af0f2965de51a38fe",
+    "imports": []
+  },
+  {
+    "file": "e2e/current-request.spec.js",
+    "lines": 35,
+    "sha256": "504e70b8ef5a24737f14d5bd9043979de1fb53211e8b722a9f7ec6e667cbda08",
+    "imports": [
+      "@playwright/test"
+    ]
+  },
+  {
+    "file": "e2e/gallery-walk.spec.js",
+    "lines": 29,
+    "sha256": "2a2e54673a0c9772d41d85b82e2e6b627b056326b91964c42c97322b1b32edff",
+    "imports": [
+      "@playwright/test"
+    ]
+  },
+  {
+    "file": "e2e/gallery.spec.js",
+    "lines": 331,
+    "sha256": "19680ac31221ef17facf43f5b8285186fbf7f6a6cf69e8eaa501d663b5b391fa",
+    "imports": [
+      "@playwright/test",
+      "node:fs/promises",
+      "../docs/assets/js/catalogue.js"
+    ]
+  },
+  {
+    "file": "e2e/maintenance.spec.js",
+    "lines": 68,
+    "sha256": "3fe6ae9b4d2ba54c4564b367012d66e549617ba986bed33c74747000d3256de5",
+    "imports": [
+      "@playwright/test"
+    ]
+  },
+  {
+    "file": "e2e/mirror.spec.js",
+    "lines": 105,
+    "sha256": "5eb9de6d2cf252da6967e38157330012d62041744394219325807929f2230d05",
+    "imports": [
+      "@playwright/test",
+      "node:fs/promises"
+    ]
+  },
+  {
+    "file": "e2e/refinements.spec.js",
+    "lines": 197,
+    "sha256": "d05220bb7c377b8f16b700bbcdc2bac269c13d3632ce5f3c08a85d7b8a618057",
+    "imports": [
+      "@playwright/test",
+      "../docs/assets/js/space-catalogue.js"
+    ]
+  },
+  {
+    "file": "integrations/README.md",
+    "lines": 28,
+    "sha256": "bb2c2dee2704cd6df213ce19523711140d058bda598554a89efbab3ba4f2ac00",
+    "imports": []
+  },
+  {
+    "file": "package-lock.json",
+    "lines": 1773,
+    "sha256": "06a5d31d206f01eb8db29cd641da6f0667d55277164be22d97685403e3e3efc9",
+    "imports": []
+  },
+  {
+    "file": "package.json",
+    "lines": 31,
+    "sha256": "f8120ef088e89806d1379095a5533eb7df5c41e241acaf0df533e71f68a768c0",
+    "imports": []
+  },
+  {
+    "file": "playwright.config.js",
+    "lines": 27,
+    "sha256": "25cf60af3c70b5247c32f1c81435f79e329f7013d5f92abe3e071bbb5a1a79e8",
+    "imports": [
+      "@playwright/test"
+    ]
+  },
+  {
+    "file": "scripts/audit-runtime.mjs",
+    "lines": 42,
+    "sha256": "98eba06fd6eff7c42e8fac34603625026df56313e95e40edd0f2ddb1ff8f81f1",
+    "imports": [
+      "@playwright/test",
+      "node:fs/promises"
+    ]
+  },
+  {
+    "file": "scripts/check.mjs",
+    "lines": 15,
+    "sha256": "1b7639fb770ab6b15567af93a3705aeba075af4466adc3c459f1077b864a82b9",
+    "imports": [
+      "node:fs",
+      "node:path",
+      "node:child_process"
+    ]
+  },
+  {
+    "file": "scripts/extract-face.py",
+    "lines": 40,
+    "sha256": "a93622403e085f7f527db2926c888aeda1257bb6bf600dda63e1a26e8ff184be",
+    "imports": []
+  },
+  {
+    "file": "scripts/monitor-mirror.mjs",
+    "lines": 24,
+    "sha256": "20f7ae3a113f1fdbbb343ddab2a9ec74eaad9b0a74b1bab75729a2e0161974c1",
+    "imports": [
+      "@playwright/test"
+    ]
+  },
+  {
+    "file": "scripts/prepare-film.sh",
+    "lines": 6,
+    "sha256": "a256a61402ee888da4d1881101b2fe01366bbd71d560e9765576176d08bcf8e3",
+    "imports": []
+  },
+  {
+    "file": "scripts/prepare-pages.mjs",
+    "lines": 9,
+    "sha256": "8e31f3cb1ff4a3b80a49ff614f5f7eaf7d157c333a630caff32da3204540ee77",
+    "imports": [
+      "node:fs/promises"
+    ]
+  },
+  {
+    "file": "scripts/render-slides.swift",
+    "lines": 24,
+    "sha256": "f2180a583217237da17364759b49fcbb761a5cd242ac0ba401d29cd7b1807f9d",
+    "imports": []
+  },
+  {
+    "file": "test/attendants.test.js",
+    "lines": 45,
+    "sha256": "f6094a8a01159af14f5b0ab12a1a742ba1e122d3575759baa0c006f8ddf089fb",
+    "imports": [
+      "node:test",
+      "node:assert/strict",
+      "three",
+      "../docs/assets/js/attendants.js"
+    ]
+  },
+  {
+    "file": "test/gallery.test.js",
+    "lines": 112,
+    "sha256": "d2e1f5e42a519539d37d3b19ab6851d5c475e9d0a8c7de8872aaa0b273ea13c1",
+    "imports": [
+      "node:test",
+      "node:assert/strict",
+      "../docs/assets/js/catalogue.js",
+      "../docs/assets/js/controller.js",
+      "../docs/assets/js/preferences.js",
+      "../docs/assets/js/models.js",
+      "three"
+    ]
+  },
+  {
+    "file": "test/maintenance.test.js",
+    "lines": 40,
+    "sha256": "b32063ac7282ff598874fea36c97372b0f9f78745d39ffb813a83133c12ec1d5",
+    "imports": [
+      "node:test",
+      "node:assert/strict",
+      "jsdom",
+      "../docs/assets/js/voxelcraft-embed.js",
+      "../docs/assets/js/room-walk.js",
+      "../docs/assets/js/catalogue.js"
+    ]
+  },
+  {
+    "file": "test/mirror-capture.test.js",
+    "lines": 110,
+    "sha256": "87d8348e5b80c0b38b76c4b8b6b593042a30b6580b1387ef5f7e43c92a911ef9",
+    "imports": [
+      "node:test",
+      "node:assert/strict",
+      "three",
+      "../docs/assets/js/mirror-capture.js"
+    ]
+  },
+  {
+    "file": "test/navigation.test.js",
+    "lines": 166,
+    "sha256": "ca07ff9c6f9fb94fcd058d79d1e05b29a417ce744122f6d1a46fd3b7c0d4b732",
+    "imports": [
+      "node:test",
+      "node:assert/strict",
+      "node:fs",
+      "jsdom",
+      "../docs/assets/js/catalogue.js"
+    ]
+  },
+  {
+    "file": "test/planar-mirror.test.js",
+    "lines": 35,
+    "sha256": "12ace62885af53cd354e41bc89eb7693be567d723e08419d2aa80fcb67bf2854",
+    "imports": [
+      "node:test",
+      "node:assert/strict",
+      "three",
+      "../docs/assets/js/planar-mirror.js"
+    ]
+  },
+  {
+    "file": "test/scene.test.js",
+    "lines": 293,
+    "sha256": "f5c2b46a5d92bff392d93265be075e35c9caf22f989ae8267644acd792dabd98",
+    "imports": [
+      "node:test",
+      "node:assert/strict",
+      "three",
+      "../docs/assets/js/catalogue.js",
+      "../docs/assets/js/models.js",
+      "../docs/assets/js/scene.js",
+      "../docs/assets/js/exhibit-layout.js",
+      "../docs/assets/js/camera.js"
+    ]
+  },
+  {
+    "file": "vite.config.js",
+    "lines": 9,
+    "sha256": "ef4bbc89927f35aa9fa203ca479f55f1f88bcdf105908ecddf68540e03e631a6",
+    "imports": [
+      "vite"
+    ]
+  }
+]

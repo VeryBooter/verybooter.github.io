@@ -14,11 +14,12 @@
     <script type="module" src="/assets/js/main.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#gallery">Skip to the collection</a>
+    <a class="skip-link" href="#text-index">Skip to the project index</a>
     <div id="stage" aria-label="An interactive classical gallery">
       <canvas
         id="scene"
-        aria-label="Select an exhibit, or use the collection index below"
+        aria-describedby="walk-instructions"
+        aria-label="Interactive gallery. Focus here for WASD movement; drag to look around. Use Gallery, Project index for text access."
       ></canvas>
     </div>
     <div class="grain" aria-hidden="true"></div>
@@ -461,6 +462,15 @@
       <button data-room-view="cabinet">Cabinet</button>
       <button data-room-view="presentation">Presentation</button>
       <button id="view-portrait">My portrait</button>
+      <button id="open-project-index">Project index &amp; controls</button>
+    </dialog>
+    <dialog id="text-index" aria-labelledby="text-index-title">
+      <form method="dialog"><button class="close-button" aria-label="Close project index">×</button></form>
+      <h2 id="text-index-title">Project index</h2>
+      <p>Choose an exhibit by name. In the gallery, click a cabinet handle to open or close its doors, then select an object.</p>
+      <p id="walk-instructions">Desktop: focus the scene, use WASD or arrow keys to walk, and drag to look around in Gallery, Render Room and SailBot. On touchscreens, drag to look; use this index and House map for navigation. Touch walking controls are not yet available. Escape closes an inspection.</p>
+      <button id="focus-scene">Return to scene controls</button>
+      <div id="text-project-list"></div>
     </dialog>
     <dialog id="general-info" aria-labelledby="general-info-title">
       <form method="dialog"><button class="close-button" aria-label="Close general information">×</button></form>

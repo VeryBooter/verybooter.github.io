@@ -27,8 +27,21 @@ jobs:
         run: npm ci
       - name: Check JavaScript
         run: npm run check
+      - name: Unit and DOM integration tests
+        run: npm test
       - name: Build website
         run: npm run build
+      - name: Install browser test runtime
+        run: npx playwright install --with-deps chromium
+      - name: Browser acceptance
+        run: npm run test:acceptance
+      - name: Preserve browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence
+          path: artifacts/
+          retention-days: 14
       - name: Upload built website
         uses: actions/upload-pages-artifact@v3
         with:

@@ -132,6 +132,11 @@ export const projects = [
     duration: ["voxelcraft", "sailbot", "kichua"].includes(id) ? 2500 : 750,
     number: id === "kichua" ? "R" : String(index + 1).padStart(2, "0"),
     placeholder: true,
+    // Null means the owner has not supplied verified portfolio information.
+    dossier: {
+      goal: null, role: null, implementation: null, results: null, status: null,
+      verification: "awaiting-owner-review",
+    },
     links:
       id === "sailbot"
         ? [

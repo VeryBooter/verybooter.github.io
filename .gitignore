@@ -8,3 +8,7 @@ integrations/voxelcraft/run/
 
 # Preserve the supplied 4K master locally; publish the browser MP4.
 docs/assets/video/*.mov
+
+# Imported Java IDE outputs are reproducible, not source.
+integrations/voxelcraft/**/bin/
+*.class

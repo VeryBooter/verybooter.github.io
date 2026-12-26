@@ -1,0 +1,61 @@
+{
+  "baselineCommit": "b5d0d213d320d84d261dfd41f8be6516dd329806",
+  "baseline": {
+    "syntax": "pass",
+    "unit": {
+      "passed": 24,
+      "failed": 0
+    },
+    "build": "pass",
+    "fullBrowser": {
+      "passed": 4,
+      "failed": 16,
+      "frozenSource": true
+    }
+  },
+  "after": {
+    "syntax": "pass",
+    "unit": {
+      "passed": 29,
+      "failed": 0
+    },
+    "build": "pass",
+    "maintainedBrowser": {
+      "passed": 8,
+      "failed": 0
+    },
+    "fullBrowser": {
+      "passed": 9,
+      "failed": 16
+    }
+  },
+  "limitations": [
+    "Chrome headless on macOS; not physical phone acceptance",
+    "Full legacy suite remains failing",
+    "No remote deployment or GitHub runner verification",
+    "No Java game test run, dedicated GPU timings or VRAM measurement"
+  ],
+  "productionSmoke": {
+    "entries": [
+      {
+        "path": "/#project/rocket",
+        "space": "gallery",
+        "dialog": true
+      },
+      {
+        "path": "/personal-website/#room/library",
+        "space": "library",
+        "dialog": false
+      },
+      {
+        "path": "/#gallery",
+        "space": "gallery",
+        "dialog": false
+      }
+    ],
+    "slide": "2 / 2",
+    "outside": "courtyard",
+    "errors": [],
+    "failed": []
+  }
+}

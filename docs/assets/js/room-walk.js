@@ -6,7 +6,7 @@ export function createRoomWalk(canvas, enabled, bounds = [-10.8, 10.8, -7.2, 10.
   const blocked = () => !enabled() || !!document.querySelector("dialog[open]") ||
     !!document.activeElement?.closest("input, textarea, select, [contenteditable]");
   const keydown = (event) => {
-    if (blocked() || !["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) return;
+    if (document.activeElement !== canvas || blocked() || !["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) return;
     event.preventDefault();
     keys.add(event.code);
   };
