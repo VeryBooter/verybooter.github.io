@@ -22,7 +22,15 @@ export const palette = {
   vest: new T.MeshStandardMaterial({ color: "#334c76", roughness: 0.7 }),
   black: new T.MeshStandardMaterial({ color: "#29312e", roughness: 0.55 }),
 };
-const geometries = new Map();
+let geometries = new Map();
+// Room builders are synchronous. Do not retain their unique shapes in the
+// permanent gallery pool after navigation.
+export function withRoomGeometry(build) {
+  const previous = geometries;
+  geometries = new Map();
+  try { return build(); }
+  finally { geometries = previous; }
+}
 function geometry(key, factory) {
   if (!geometries.has(key)) geometries.set(key, factory());
   return geometries.get(key);

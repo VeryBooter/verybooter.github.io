@@ -12,6 +12,7 @@ export function vectorLabel(parent, text, position, width, color) {
   fontPromise ||= new FontLoader().loadAsync(
     new URL("../fonts/helvetiker_regular.typeface.json", import.meta.url).href);
   fontPromise.then((font) => {
+    if (group.userData.disposed) return;
     const geometry = new T.ShapeGeometry(font.generateShapes(text, 1), 8);
     geometry.computeBoundingBox();
     const bounds = geometry.boundingBox;

@@ -16,13 +16,27 @@ import {
   CSS3DObject,
 } from "three/addons/renderers/CSS3DRenderer.js";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
-import { buildRoom, buildCabinet, palette, positionRobot } from "./models.js";
+import { buildRoom, buildCabinet, palette, positionRobot, withRoomGeometry } from "./models.js";
 import { cameraPose } from "./camera.js";
 import { drawingPosition } from "./exhibit-layout.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createRoomWalk } from "./room-walk.js";
 import { sailbotObstacles } from "./sailbot-room.js";
 
+import { createRenderBudget, disposeRoom } from "./render-budget.js";
+import { createRenderMonitor } from "./render-monitor.js";
+
+const galleryObstacles = [
+        [-5.85, 1.45, -28.8, -24.3], // Cabinet, including open doors.
+        [1.0, 7.2, -31.8, -31.1], // Mirror surface.
+        [-5.4, -3.6, -28.7, -26.7], // Lamp pedestal.
+        [1.7, 3.3, -29.0, -27.4], // Standing exhibit.
+      ];
+const opticsObstacles = [[-5, 5, -2.25, 0.25], [-8, -4, -6.25, -3.75], [-3, 3, -7.5, -5],
+           ...[[-9, -2.8], [-9, 2.8], [-9, 8.6], [9, -2.8], [9, 2.8]].map(([x, z]) => [x - 1.05, x + 1.05, z - 0.85, z + 0.85]),
+           ...[-7.8, 7.8].flatMap((x) => [-5.7, 0, 5.7].map((z) => [x - 0.65, x + 0.65, z - 0.65, z + 0.65]))];
+const night = { background: "palace", lighting: "night" };
+const daylightAndLamp = { background: "palace", lighting: "both" };
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const lerp = T.MathUtils.lerp;
 export class GalleryScene {
@@ -88,12 +102,6 @@ export class GalleryScene {
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.25;
     this.scene = new T.Scene();
-    const environment = new RoomEnvironment();
-    const environmentGenerator = new T.PMREMGenerator(this.renderer);
-    this.studioEnvironmentTarget = environmentGenerator.fromScene(environment);
-    this.studioEnvironment = this.studioEnvironmentTarget.texture;
-    environment.dispose();
-    environmentGenerator.dispose();
     this.scene.background = new T.Color("#eee9df");
     this.scene.fog = new T.Fog("#eee9df", 26, 65);
     this.camera = new T.PerspectiveCamera(38, 1, 0.1, 2000);
@@ -213,6 +221,12 @@ export class GalleryScene {
     });
     this.sun.shadow.bias = -0.001;
     this.scene.add(this.sun);
+    this.monitor = createRenderMonitor(this.renderer, this.sun);
+    this.renderBudget = createRenderBudget();
+    this.posePosition = new T.Vector3();
+    this.poseQuaternion = new T.Quaternion();
+    this.approachTarget = new T.Vector3(120, 2.2, 1.8);
+    this.renderer.shadowMap.autoUpdate = false;
     this.fill = new T.DirectionalLight("#c5d7d3", 1);
     this.sky = buildDaylight(this.scene, this.sun);
     this.fill.position.set(9, 7, -1);
@@ -260,6 +274,7 @@ export class GalleryScene {
     this.smoke.visible = false;
     this.scene.add(this.smoke);
     this.resize = () => {
+      this.forceDraw = true;
       this.mobile = innerWidth <= 1000;
       this.renderer.setPixelRatio(
         Math.min(devicePixelRatio, this.mobile ? 1.35 : 1.75),
@@ -403,6 +418,7 @@ export class GalleryScene {
   }
   setPreferences(preferences) {
     this.mirror?.userData.invalidate("daylight");
+    this.forceDraw = true;
     this.preferences = { ...preferences };
     const dark = preferences.theme === "dark";
     const weather = preferences.weather;
@@ -413,15 +429,47 @@ export class GalleryScene {
     this.fill.intensity = dark ? 0.5 : 1;
     updateDaylight(this);
   }
+  get activeMirror() {
+    return this.space ? this.spaceRoots.get(this.space)?.userData.mirror ?? null :
+      this.entryProgress > 0.9 ? this.mirror : null;
+  }
+  releaseSpace() {
+    const root = this.spaceRoots.get(this.space);
+    if (root) disposeRoom(root, this.scene);
+    this.spaceRoots.clear();
+    this.scene.environment = null;
+    this.studioEnvironmentTarget?.dispose();
+    this.studioEnvironmentTarget = null;
+    this.renderer.renderLists.dispose();
+    this.mirror.userData.release();
+  }
   openSpace(id) {
     this.galleryWalk.reset();
     this.galleryWalkReady = false;
     this.walk.reset();
     if (id === "sailbot") this.walk.position.z = 3.8;
     this.reset();
-    this.space = id === "cabinet" ? null : id;
+    const next = id === "cabinet" ? null : id;
+    this.forceDraw = true;
+    if (this.space !== next) {
+      this.releaseSpace();
+      this.monitor.leave(next ?? "gallery");
+      this.frameTimes.length = 0;
+    }
+    this.space = next;
     if (this.space && !this.spaceRoots.has(id)) {
-      const root = buildSpace(id);
+      if (id === "optics" || id === "sailbot") {
+        const environment = new RoomEnvironment();
+        const generator = new T.PMREMGenerator(this.renderer);
+        try {
+          this.studioEnvironmentTarget = generator.fromScene(environment);
+          this.scene.environment = this.studioEnvironmentTarget.texture;
+        } finally {
+          environment.dispose();
+          generator.dispose();
+        }
+      }
+      const root = withRoomGeometry(() => buildSpace(id));
       if (id === "cinema") {
         const video = document.querySelector("#film-video");
         const texture = new T.VideoTexture(video);
@@ -433,8 +481,7 @@ export class GalleryScene {
       this.spaceRoots.set(id, root);
       this.scene.add(root);
     }
-    for (const [key, root] of this.spaceRoots)
-      root.visible = key === this.space;
+
     this.spaceAngle = 0;
     this.viewTransition = null;
     this.spaceApproach = null;
@@ -953,6 +1000,8 @@ export class GalleryScene {
   }
   tick(now) {
     if (this.paused) return;
+    const tickStart = performance.now();
+    this.monitor.tick(now);
     const elapsed = now - this.last;
     const delta = Math.min(elapsed / 1000, 0.05);
     this.last = now;
@@ -999,6 +1048,8 @@ export class GalleryScene {
     this.roadSign.visible = this.entryProgress < 0.2;
     this.futureBoard.visible =
       this.entryProgress > 0.99 && this.view === "presentation";
+    if (this.entryProgress <= 0.9 && this.mirror.userData.stats.baked)
+      this.mirror.userData.release();
     this.mirror.userData.frame.visible = this.entryProgress > 0.9;
     this.projector.visible = this.entryProgress > 0.9;
     updateDaylight(this);
@@ -1023,15 +1074,15 @@ export class GalleryScene {
       this.renderer.toneMappingExposure = 1;
     }
     if (this.space === "optics") {
-      const settings = { background: "palace", lighting: "night" };
-      const hour = new Date().getHours();
+      const settings = this.renderSettings ?? (this.preferences.theme === "dark" ? night : daylightAndLamp);
+      const hour = settings.lighting === "time" ? new Date().getHours() : null;
       const daylight = settings.lighting === "time"
         ? hour >= 7 && hour < 18
         : settings.lighting !== "night";
-      this.spaceRoots.get("optics").userData.configure({ ...settings, hour });
+      this.spaceRoots.get("optics").userData.configure(settings, hour);
       this.ambient.intensity = daylight ? 1.3 : 0.12;
       this.sun.intensity = daylight ? 3 : 0;
-      this.sun.position.set(112, 12, 8);
+      this.sun.position.set(112, 7.2, 8);
       if (settings.lighting === "time") {
         const angle = (hour - 6) / 12 * Math.PI;
         this.sun.position.set(120 + Math.cos(angle) * 12, Math.max(0.5, Math.sin(angle) * 14), 8);
@@ -1043,22 +1094,19 @@ export class GalleryScene {
       this.sun.target.position.set(0, 0, 0);
       this.sun.target.updateMatrixWorld();
     }
-    this.scene.environment = ["optics", "sailbot"].includes(this.space) ? this.studioEnvironment : null;
     this.scene.environmentIntensity = this.space === "optics"
       ? (this.sun.intensity > 0 ? 0.45 : 0.06)
       : 0.45;
     this.clouds.position.x = this.space ? 120 : 0;
     this.rain.position.x = this.space ? 120 : 0;
     this.doorControl.visible = this.entryProgress < 0.2;
-    let pose = cameraPose(
+    let pose = this.entryProgress === 1 ? roomViewPose(this.view, mobile, innerWidth < 600) : cameraPose(
       this.entryProgress,
       mobile,
       true,
       this.camera.aspect < 0.65,
       true,
     );
-    if (this.entryProgress === 1)
-      pose = roomViewPose(this.view, this.mobile, innerWidth < 600);
     if (!this.space && this.entryProgress === 1 && this.entryTarget === 1) {
       if (!this.galleryWalkReady) {
         const [x, y, z] = pose.position;
@@ -1069,12 +1117,7 @@ export class GalleryScene {
         });
         this.galleryWalkReady = true;
       }
-      this.galleryWalk.update(delta, [
-        [-5.85, 1.45, -28.8, -24.3], // Cabinet, including open doors.
-        [1.0, 7.2, -31.8, -31.1], // Mirror surface.
-        [-5.4, -3.6, -28.7, -26.7], // Lamp pedestal.
-        [1.7, 3.3, -29.0, -27.4], // Standing exhibit.
-      ]);
+      this.galleryWalk.update(delta, galleryObstacles);
       const { x, z, yaw, pitch } = this.galleryWalk.position;
       const y = pose.position[1];
       pose = { ...pose, position: [x, y, z], target: [
@@ -1115,19 +1158,14 @@ export class GalleryScene {
           0,
           1,
         );
-        pose.position = this.spaceApproach.position
-          .clone()
-          .lerp(new T.Vector3(120, 2.2, 1.8), t)
+        pose.position = this.posePosition.copy(this.spaceApproach.position)
+          .lerp(this.approachTarget, t)
           .toArray();
         pose.target = [120, 2, -3];
       }
     }
     if (["optics", "sailbot"].includes(this.space)) {
-      const obstacles = this.space === "optics"
-        ? [[-5, 5, -2.25, 0.25], [-8, -4, -6.25, -3.75], [-3, 3, -7.5, -5],
-           ...[[-9, -2.8], [-9, 2.8], [-9, 8.6], [9, -2.8], [9, 2.8]].map(([x, z]) => [x - 1.05, x + 1.05, z - 0.85, z + 0.85]),
-           ...[-7.8, 7.8].flatMap((x) => [-5.7, 0, 5.7].map((z) => [x - 0.65, x + 0.65, z - 0.65, z + 0.65]))]
-        : sailbotObstacles;
+      const obstacles = this.space === "optics" ? opticsObstacles : sailbotObstacles;
       this.walk.update(delta, obstacles);
       const { x, z, yaw, pitch } = this.walk.position;
       pose = {
@@ -1144,8 +1182,8 @@ export class GalleryScene {
     if (this.exitCamera && this.entryTarget === 0) {
       const start = this.exitCamera;
       const t = T.MathUtils.smoothstep(1 - this.entryProgress / Math.max(start.progress, 0.001), 0, 0.4);
-      this.camera.position.lerpVectors(start.position, this.camera.position.clone(), t);
-      this.camera.quaternion.slerpQuaternions(start.quaternion, this.camera.quaternion.clone(), t);
+      this.camera.position.lerpVectors(start.position, this.posePosition.copy(this.camera.position), t);
+      this.camera.quaternion.slerpQuaternions(start.quaternion, this.poseQuaternion.copy(this.camera.quaternion), t);
       this.camera.fov = T.MathUtils.lerp(start.fov, pose.fov, t);
       this.camera.updateProjectionMatrix();
       if (this.entryProgress === 0) this.exitCamera = null;
@@ -1158,12 +1196,12 @@ export class GalleryScene {
       );
       this.camera.position.lerpVectors(
         this.viewTransition.position,
-        this.camera.position.clone(),
+        this.posePosition.copy(this.camera.position),
         t,
       );
       this.camera.quaternion.slerpQuaternions(
         this.viewTransition.quaternion,
-        this.camera.quaternion.clone(),
+        this.poseQuaternion.copy(this.camera.quaternion),
         t,
       );
       this.camera.fov = T.MathUtils.lerp(this.viewTransition.fov, pose.fov, t);
@@ -1198,11 +1236,11 @@ export class GalleryScene {
     this.collection.doors.forEach(({ hinge, sign }) => {
       hinge.rotation.y = sign * this.doorAngle * 1.75;
     });
-    if (this.preferences.motion) {
+    if (this.preferences.motion && (this.clouds.visible || this.rain.visible)) {
       animateClouds(this.clouds, now, true);
       this.rain.position.y = -(now * 0.003) % 3;
     }
-    this.animateSteam(
+    if (!this.space) this.animateSteam(
       this.collection.exhibits.get("cooking"),
       now,
       this.preferences.motion,
@@ -1224,12 +1262,26 @@ export class GalleryScene {
     if (exhibitMoving || this.mirrorExhibitMoving)
       this.mirror.userData.invalidate("exhibit-motion");
     this.mirrorExhibitMoving = exhibitMoving;
-    this.mirror.userData.capture(this.renderer, this.entryProgress === 1);
-    this.renderer.shadowMap.autoUpdate = false;
-    this.renderer.shadowMap.needsUpdate = !!this.space ||
-      this.mirror.userData.stats.dirty || exhibitMoving;
-    this.renderer.render(this.scene, this.camera);
-    this.uiRenderer.render(this.scene, this.camera);
+    const mirror = this.activeMirror;
+    mirror?.userData.beginFrame(this.monitor.totals.ticks);
+    this.camera.updateMatrixWorld();
+    this.scene.updateMatrixWorld();
+    const budget = this.renderBudget(this, mirror,
+      this.forceDraw || exhibitMoving || this.space === "cinema" ||
+      (this.preferences.motion && this.sky.userData.lightning.visible));
+    if (budget.draw) {
+      this.renderer.shadowMap.needsUpdate = budget.shadows && this.sun.intensity > 0;
+      const before = mirror?.userData.stats.captures ?? 0;
+      this.monitor.begin(mirror);
+      try {
+        this.renderer.render(this.scene, this.camera);
+      } finally {
+        this.monitor.end((mirror?.userData.stats.captures ?? 0) - before);
+      }
+      this.uiRenderer.render(this.scene, this.camera);
+      this.forceDraw = false;
+    }
+    this.monitor.finish(tickStart, budget.draw);
     this.raf = requestAnimationFrame(this.tick);
   }
   pause() {
@@ -1239,6 +1291,7 @@ export class GalleryScene {
   resume() {
     if (this.raf && !this.paused) return;
     this.paused = false;
+    this.forceDraw = true;
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.tick);
   }
@@ -1250,8 +1303,10 @@ export class GalleryScene {
     this.canvas.removeEventListener("pointerdown", this.pointerDown);
     this.canvas.removeEventListener("pointerup", this.handleClick);
     this.canvas.removeEventListener("pointerleave", this.leave);
+    this.releaseSpace();
+    this.monitor.dispose();
+    this.sun.shadow.dispose();
     this.mirror.userData.dispose();
-    this.studioEnvironmentTarget.dispose();
     this.walk.dispose();
     this.galleryWalk.dispose();
     this.renderer.dispose();

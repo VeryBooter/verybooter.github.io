@@ -37,6 +37,7 @@ function group(parent, name, position, yaw = 0) {
 
 function panel(parent, width, height, position, url, surface = finish("#ecebe5", 0.58)) {
   new T.TextureLoader().load(url, (texture) => {
+    if (parent.userData.disposed) { texture.dispose(); return; }
     texture.colorSpace = T.SRGBColorSpace;
     texture.anisotropy = 4;
     surface.map = texture;

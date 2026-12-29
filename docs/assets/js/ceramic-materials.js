@@ -80,6 +80,7 @@ export function addEnamelPainting(parent, outerProfile) {
       if (!response.ok) throw new Error("Unable to load enamel vector artwork");
       return response.text();
     }).then((source) => {
+    if (parent.userData.disposed) return;
     // SVGLoader uses the SVG 1.1 namespace for references.
     const compatible = source.replace("<svg ", '<svg xmlns:xlink="http://www.w3.org/1999/xlink" ')
       .replaceAll("href=", "xlink:href=");

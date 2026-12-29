@@ -24,7 +24,7 @@ try {
           const sorted = [...samples].sort((a,b) => a-b);
           const d = galleryDiagnostics();
           resolve({ samples, medianMs: sorted[Math.floor(sorted.length*.5)], p95Ms: sorted[Math.floor(sorted.length*.95)],
-            mainLoopFps: d.averageFps, mirror: d.mirror, drawCallsLastPass: d.drawCalls, trianglesLastPass: d.triangles,
+            mainLoopFps: d.averageFps, mirror: d.mirror, rendering: d.rendering, drawCallsLastFrame: d.drawCalls, trianglesLastFrame: d.triangles,
             gpu: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unavailable',
             jsHeap: performance.memory?.usedJSHeapSize ?? null,
             resources: performance.getEntriesByType('resource').map(r => ({url:r.name,transferBytes:r.transferSize,decodedBytes:r.decodedBodySize})) });

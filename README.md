@@ -82,7 +82,13 @@ Screenshots/traces/reports are ignored under `artifacts/`. See [maintenance repo
 
 ## Performance and assets
 
-`galleryDiagnostics()` exposes main-loop frame times and CPU-side mirror submission counters. Neither FPS nor `baked` validates the reflection pixels or measures GPU completion. The current mirror remains full drawing-buffer resolution with four samples; it still updates when rendered. No quality reduction or on-demand renderer was introduced.
+Reflections use a cropped projection at drawing-buffer pixel density with four samples. A guard band and 64-pixel allocation buckets avoid resizing for every small movement. Views crossing the eye plane fall back to the full buffer. The transmission and main passes share the same reflection for an unchanged camera. The simulation still ticks to handle input, asset arrivals and animation. Static views skip WebGL and CSS3D drawing. Gallery steam can redraw without recapturing the mirror.
+
+In the browser console, `galleryDiagnostics().mirror` selects the active mirror or returns null. `galleryDiagnostics().rendering` reports the current room. Start opt-in asynchronous GPU timing with `mirrorMonitor.start(500)`, inspect `mirrorMonitor.samples` (last 600 only), then call `mirrorMonitor.stop()`. No data is sent externally. A new room resets room totals.
+
+- `mainFps` and `reflectionFps` count actual submissions over the preceding second and may drop to zero at rest. `loopFps`, `frameTimeMs`, `p95Ms`, `p99Ms` and `low1Fps` use up to 180 animation-loop intervals. The last value uses the mean of the slowest 1% of intervals.
+- `last` reports the last drawn frame's draw calls, triangles, shadow, transmission and reflection passes, and CPU submission time. `cpuTickMs` measures the latest tick, including skipped ticks. GPU timing covers WebGL work for the indicated GPU frame ID, if available. Heap bytes depend on browser support. Texture/geometry counts are renderer counters, not VRAM bytes.
+- `lastCaptureMs` and `updateLatencyMs` describe CPU submission. Neither `baked` nor a complete framebuffer proves the reflected pixels are valid. The optional framebuffer check runs on a capture while monitoring. Run `npx playwright test e2e/render-budget.spec.js` for room switching, motion, light changes, idle reuse and resource checks.
 
 With the dev server running, reproduce three warm-up/sample rounds at 1440×900, DPR 1:
 
@@ -93,7 +99,7 @@ node scripts/audit-runtime.mjs sample
 
 Headless samples are not physical-device acceptance, dedicated GPU timings, process memory or VRAM measurements. Resource caching and concurrent workloads affect results. GPU/process memory and long-session leak testing remain outstanding.
 
-Fonts are locally bundled. Photos, supplied film and source assets remain in place. The film is assigned only when visiting Cinema; room roots are built on demand then retained. The supplied film is about 42 MB; optimization/transcoding requires agreement on quality and master-version differences. No artwork was recompressed in this pass.
+Fonts are locally bundled. Photos, supplied film and source assets remain in place. The film is assigned only when visiting Cinema; independent rooms, their environment targets and mirror buffers are released on departure and rebuilt on demand. The gallery shell stays mounted. Palace wall contact shading is precomputed in vertex colors at room creation, with no lightmap assets. The supplied film is about 42 MB; optimization/transcoding requires agreement on quality and master-version differences. No artwork was recompressed in this pass.
 
 Generated `dist/`, `node_modules/`, browser artifacts, Gradle/build/bin outputs and `.class` files are ignored. 167 previously tracked Java .class files were removed from the index only; local files remain. Thirteen copied bin resources remain tracked pending source/resource comparison. Adding ignore rules alone does not remove tracked files.
 

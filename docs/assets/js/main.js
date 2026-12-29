@@ -903,9 +903,6 @@ try {
   });
   scene.setAttendant(attendant);
   scene.renderer.compile(scene.scene, scene.camera);
-  const reflectionTarget = scene.mirror.getRenderTarget();
-  reflectionTarget.setSize(scene.renderer.domElement.width, scene.renderer.domElement.height);
-  scene.renderer.initRenderTarget(reflectionTarget);
   scene.setPreferences(preferences);
   if (initialProject) scene.snapInside();
   updateDoors();
@@ -992,14 +989,20 @@ window.galleryDiagnostics = () => ({
         ),
       }
     : null,
-  mirror: scene
-    ? {
-        position: scene.mirror.parent.position.toArray(),
-        visible: scene.mirror.parent.visible,
-        ...scene.mirror.userData.stats,
-        fps: scene.frameTimes.length ? 1000 / (scene.frameTimes.reduce((a, b) => a + b, 0) / scene.frameTimes.length) : null,
-        rendererResolution: [scene.renderer.domElement.width, scene.renderer.domElement.height],
-      }
+  rendering: scene ? { ...scene.monitor.snapshot(), architecture: scene.spaceRoots.get(scene.space)?.userData.architecture ?? null } : null,
+  mirror: scene?.activeMirror
+    ? (() => {
+        const mirror = scene.activeMirror;
+        const metrics = scene.monitor.snapshot();
+        return {
+          room: metrics.room, name: mirror.name,
+          position: mirror.getWorldPosition(mirror.position.clone()).toArray(),
+          visible: mirror.visible && mirror.parent.visible,
+          ...mirror.userData.stats,
+          fps: metrics.reflectionFps, mainFps: metrics.mainFps,
+          rendererResolution: [scene.canvas.width, scene.canvas.height],
+        };
+      })()
     : null,
   projector: scene
     ? {
@@ -1076,12 +1079,14 @@ window.mirrorMonitor = {
   timer: null,
   start(intervalMs = 1000) {
     this.stop();
+    scene?.monitor.enable(true);
     this.timer = setInterval(() => {
-      this.samples.push({ timestamp: new Date().toISOString(), ...window.galleryDiagnostics().mirror });
+      const { mirror, rendering } = window.galleryDiagnostics();
+      this.samples.push({ timestamp: new Date().toISOString(), ...mirror, rendering });
       if (this.samples.length > 600) this.samples.shift();
     }, Math.max(100, Number(intervalMs) || 1000));
   },
-  stop() { clearInterval(this.timer); this.timer = null; },
+  stop() { scene?.monitor.enable(false); clearInterval(this.timer); this.timer = null; },
   clear() { this.samples.length = 0; },
   snapshot() { return window.galleryDiagnostics().mirror; },
 };

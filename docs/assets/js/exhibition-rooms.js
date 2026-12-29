@@ -83,6 +83,8 @@ export function buildRenderExhibition(root) {
   });
   const reflection = createPlanarMirror(new T.PlaneGeometry(2, 2.8));
   reflection.position.set(5.8, 3.7, -5);
+  reflection.name = "optics-mirror";
+  root.userData.mirror = reflection;
   root.add(reflection);
   buildCeramicDisplays(root);
   for (const x of [4.76, 6.84]) box(root, 0.06, 2.9, 0.08, steel, [x, 3.7, -4.99]);
@@ -96,7 +98,7 @@ export function buildRenderExhibition(root) {
   const bulb = sphere(root, 0.12, new T.MeshStandardMaterial({
     color: "#fff2c8", emissive: "#ffcf80", emissiveIntensity: 0,
   }), [2, 4.8, -1]);
-  root.userData.configure = ({ background, lighting, hour }) => {
+  root.userData.configure = ({ lighting }, hour) => {
     lamp.intensity = ["night", "both"].includes(lighting) ? 90 : 0;
     if (lighting === "time") lamp.intensity = hour < 7 || hour >= 18 ? 90 : 0;
     bulb.material.emissiveIntensity = lamp.intensity > 0 ? 3 : 0;
