@@ -19,7 +19,7 @@
       <canvas
         id="scene"
         aria-describedby="walk-instructions"
-        aria-label="Interactive gallery. Focus here for WASD movement; drag to look around. Use Gallery, Project index for text access."
+        aria-label="Interactive gallery. Focus here for WASD movement; drag to look around. Use General Info, Project index for text access."
       ></canvas>
     </div>
     <div class="grain" aria-hidden="true"></div>
@@ -89,10 +89,7 @@
             />
             <path class="taichi-seam" d="M170 0C125 0 130 60 80 60" />
           </svg>
-          <a id="roof-about" href="#about">About</a
-          ><a href="#gallery"
-            >Gallery <span class="nav-count">12</span></a
-          > </span
+          <a id="roof-about" href="#about">About</a></span
         >
       </nav>
       <button
@@ -211,17 +208,6 @@
           <div id="project-index"></div>
           <div id="research-index" aria-label="Research exhibit"></div>
         </div>
-        <aside class="collection-index" aria-label="Choose your gallery attendant">
-          <div
-            class="attendant-options"
-            role="group"
-            aria-label="Choose your gallery attendant"
-          >
-            <button data-attendant="roman" aria-pressed="true">Roman</button>
-            <button data-attendant="butler" aria-pressed="false">Butler</button>
-            <button data-attendant="fox" aria-pressed="false">Fox girl</button>
-          </div>
-        </aside>
         <aside id="future-board" aria-label="Projected presentation">
           <div class="projection-slide" aria-live="polite">
             <div class="projection-photo">
@@ -456,14 +442,6 @@
         ><button data-note="440">A</button><button data-note="493.88">B</button>
       </div>
     </aside>
-    <dialog id="gallery-menu" aria-labelledby="gallery-menu-title">
-      <form method="dialog"><button aria-label="Close gallery menu">×</button></form>
-      <h2 id="gallery-menu-title">Gallery</h2>
-      <button data-room-view="cabinet">Cabinet</button>
-      <button data-room-view="presentation">Presentation</button>
-      <button id="view-portrait">My portrait</button>
-      <button id="open-project-index">Project index &amp; controls</button>
-    </dialog>
     <dialog id="text-index" aria-labelledby="text-index-title">
       <form method="dialog"><button class="close-button" aria-label="Close project index">×</button></form>
       <h2 id="text-index-title">Project index</h2>
@@ -475,6 +453,7 @@
     <dialog id="general-info" aria-labelledby="general-info-title">
       <form method="dialog"><button class="close-button" aria-label="Close general information">×</button></form>
       <h2 id="general-info-title">General Info</h2>
+      <button id="open-project-index">Project index &amp; controls</button>
       <a href="https://www.linkedin.com/in/kevin-l-22105329b/">LinkedIn ↗</a>
       <a href="https://github.com/VeryBooter">GitHub ↗</a>
       <a href="mailto:yul424@pitt.edu">Email ↗</a>

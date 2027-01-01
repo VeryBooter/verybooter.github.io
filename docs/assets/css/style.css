@@ -2177,45 +2177,6 @@ body.no-webgl .collection-index {
   border: 0;
 }
 
-.attendant-options {
-  display: flex;
-  gap: 4px;
-  padding-top: 8px;
-}
-.attendant-options button {
-  flex: 1;
-  font-size: 11px;
-  padding: 6px 2px;
-  border: 1px solid #a48754;
-  background: #eee4cf;
-  color: #30291e;
-  cursor: pointer;
-}
-.attendant-options button[aria-pressed="true"] {
-  background: #4b5e50;
-  color: white;
-}
-#project-dialog[data-presentation="roman"] {
-  background: linear-gradient(90deg, #c6a76b, #f1e0ad 8%, #ead39b 92%, #bb975c);
-  border-block: 14px ridge #b59760;
-  border-radius: 7px;
-  color: #34291b;
-}
-#project-dialog[data-presentation="butler"] {
-  background: #e9f0f4;
-  border: 15px solid #20252a;
-  border-radius: 28px;
-  color: #202a32;
-  box-shadow: 0 25px 90px #0008;
-}
-#project-dialog[data-presentation="fox"] {
-  background: linear-gradient(100deg, #eee1bc, #faf0cc);
-  border: 12px solid #49375d;
-  border-left: 24px ridge #69517d;
-  color: #35273e;
-  box-shadow: 0 0 45px #9d80cc66;
-}
-
 .collection-index .research-entry {
   display: block;
   height: 30px;
@@ -2303,25 +2264,9 @@ body:not(.no-webgl) .intro .intro-copy, body:not(.no-webgl) .portrait-caption { 
 .map-rooms button { min-height: 200px; border: 0; box-shadow: none; background: transparent !important; text-align: center; }
 #general-info { position: fixed; width: min(420px, 90vw); padding: 36px; background: #f5efdf; color: #253e33; border: 1px solid #bda878; }
 #general-info a { display: block; padding: 12px 0; color: inherit; }
-#gallery-menu { width: min(420px, 90vw); padding: 36px; background: #f5efdf; color: #253e33; border: 1px solid #bda878; }
-#gallery-menu > button { display: block; width: 100%; padding: 14px; margin: 8px 0; text-align: left; background: transparent; color: inherit; border: 1px solid #bda878; }
 .map-rooms button[data-space="optics"] .map-landmark { color: #538783; text-shadow: 7px 0 #d5b84b, 14px 0 #ba6762; }
 #general-info::backdrop { background: #142a2388; }
 [hidden] { display: none !important; }
-.collection-index[data-wall-mounted="true"] {
-  position: fixed !important;
-  left: 18px !important;
-  bottom: 18px !important;
-  top: auto !important;
-  width: 210px !important;
-  max-width: 40vw;
-  transform: none !important;
-  z-index: 40;
-  opacity: 1;
-}
-.collection-index .attendant-options { display: flex; gap: 5px; margin: 0; }
-.collection-index[data-wall-mounted] { min-height: 0 !important; height: auto !important; padding: 8px; }
-.collection-index .attendant-options button { flex: 1; white-space: nowrap; }
 .projection-slide { position: relative; aspect-ratio: 1400 / 787; background: #eeeae7; overflow: hidden; container-type: inline-size; }
 .projection-photo { position: absolute; left: 6.86%; top: 13.98%; width: 44.43%; height: 76.75%; overflow: hidden; border-radius: 50% 50% 0 0; }
 .projection-photo #projected-slide { position: absolute; width: 225.08%; max-width: none; height: 130.30%; left: -15.43%; top: -18.21%; object-fit: fill; }
@@ -2357,10 +2302,10 @@ body:not(.no-webgl) .intro .intro-copy, body:not(.no-webgl) .portrait-caption { 
 #sky-phase svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; }
 #room-navigation > a { border: 0; font-size: 13px; }
 #room-navigation > button[data-room-view] { display: none; }
-#general-info, #gallery-menu { position: fixed; margin: 0; width: 280px; padding: 18px; z-index: 100; box-shadow: 0 12px 30px #17282030; }
-#general-info h2, #gallery-menu h2, #general-info form, #gallery-menu form { display: none; }
-#general-info a, #gallery-menu > button { font-size: 15px; padding: 14px; border: 0; margin: 0; text-decoration: none; }
-#general-info a:hover, #gallery-menu > button:hover { background: #dce3d3; }
+#general-info { position: fixed; margin: 0; width: 280px; padding: 18px; z-index: 100; box-shadow: 0 12px 30px #17282030; }
+#general-info h2, #general-info form { display: none; }
+#general-info a, #open-project-index { font-size: 15px; padding: 14px; border: 0; margin: 0; text-decoration: none; }
+#general-info a:hover, #open-project-index:hover { background: #dce3d3; }
 .roof-controls .nav-pair, .roof-controls .settings-toggle { display: none !important; }
 @media(max-width:600px) { .map-landmark { width: 48px; } .map-rooms button strong { font-size: 11px; } }
 @media(max-width: 700px) { .map-rooms { grid-template-columns: repeat(2,1fr); gap: 12px; padding: 10px; } }

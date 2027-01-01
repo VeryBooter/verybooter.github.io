@@ -1,12 +1,6 @@
 import { buildSpace, animateSpace } from "./spaces.js";
 import { roomViewPose } from "./room-views.js";
 import { buildCartoonClouds, animateClouds } from "./weather.js";
-import {
-  buildAttendant,
-  poseAttendant,
-  reachAttendant,
-  crouchAttendant,
-} from "./attendants.js";
 import { buildInteriorFeatures, buildProjector } from "./interior.js";
 import { buildDaylight, updateDaylight } from "./daylight.js";
 import { animateHouse } from "./house-sequence.js";
@@ -129,7 +123,6 @@ export class GalleryScene {
     this.collection = buildCabinet(this.scene, projects);
     this.mirror = buildInteriorFeatures(this.scene);
     this.projector = buildProjector(this.scene);
-    this.setAttendant("roman");
     this.vectorArtworkLoaded = false;
     new SVGLoader().load(
       new URL("../images/face-drawing.svg", import.meta.url).href,
@@ -175,20 +168,6 @@ export class GalleryScene {
     this.roofControls.position.set(0, 9, -2.48);
     this.roofControls.scale.setScalar(0.02);
     this.scene.add(this.roofControls);
-    this.wallIndex = new CSS3DObject(
-      document.querySelector(".collection-index"),
-    );
-    this.wallIndex.name = "numbered-exhibits-on-interior-wall";
-    this.wallIndex.position.set(8.4, 4.7, -32.65);
-    this.wallIndex.scale.setScalar(0.018);
-    this.wallIndex.element.dataset.wallMounted = "true";
-    document.body.append(this.wallIndex.element);
-    this.wallHeading = new CSS3DObject(
-      document.querySelector(".gallery-heading"),
-    );
-    this.wallHeading.position.set(-10.6, 8.25, -32.65);
-    this.wallHeading.scale.setScalar(0.011);
-    this.scene.add(this.wallHeading);
     this.roadSign = new CSS3DObject(
       document.createElement("div"),
     );
@@ -196,8 +175,6 @@ export class GalleryScene {
     this.roadSign.scale.setScalar(0.012);
     this.scene.add(this.roadSign);
     this.futureBoard = new CSS3DObject(document.querySelector("#future-board"));
-    this.futureBoard.position.set(8.4, 0.3, -32.65);
-    this.futureBoard.scale.setScalar(0.014);
     this.scene.add(this.futureBoard);
     this.doorControl = new CSS3DObject(document.querySelector("#enter-room"));
     this.doorControl.position.set(0.35, 2.75, -4.68);
@@ -284,15 +261,9 @@ export class GalleryScene {
         this.mobile ? 1024 : 2048,
         this.mobile ? 1024 : 2048,
       );
-      this.wallIndex.position.set(
-        this.mobile ? 0 : -10.6,
-        this.mobile ? 8 : 3.2,
-        -32.65,
-      );
-      this.wallIndex.scale.setScalar(this.mobile ? 0.018 : 0.011);
-      this.futureBoard.position.set(6.8, 4.8, -5.5);
-      this.futureBoard.rotation.y = Math.PI;
-      this.futureBoard.scale.setScalar(innerWidth < 600 ? 0.006 : 0.012);
+      const narrowWall = innerWidth / innerHeight < 0.9;
+      this.futureBoard.position.set(narrowWall ? -5 : -10.8, narrowWall ? 8.1 : 4.1, -32.65);
+      this.futureBoard.scale.setScalar(narrowWall ? 0.005 : 0.0095);
       this.projector.userData.aim(this.futureBoard.position, false);
       this.mirror.userData.frame.position.set(4.1, 4.5, -31.5);
       this.mirror.userData.frame.rotation.z = Math.PI / 2;
@@ -398,23 +369,6 @@ export class GalleryScene {
     this.last = performance.now();
     this.tick = this.tick.bind(this);
     this.resume();
-  }
-  setAttendant(kind) {
-    if (this.attendant) {
-      this.attendant.removeFromParent();
-      const geometries = new Set(),
-        materials = new Set();
-      this.attendant.traverse((item) => {
-        if (item.geometry) geometries.add(item.geometry);
-        if (item.material) materials.add(item.material);
-      });
-      geometries.forEach((item) => item.dispose());
-      materials.forEach((item) => item.dispose());
-    }
-    this.attendant = buildAttendant(kind);
-    this.attendant.visible = false;
-    this.collection.cabinet.add(this.attendant);
-    this.mirror?.userData.invalidate("attendant");
   }
   setPreferences(preferences) {
     this.mirror?.userData.invalidate("daylight");
@@ -598,7 +552,6 @@ export class GalleryScene {
   }
   reset() {
     this.mirror?.userData.invalidate("exhibit-reset");
-    if (this.attendant) this.attendant.visible = false;
     const { exhibits, shoulder, elbow, beam, arm, grip, upper, lower, pad } =
       this.collection;
     for (const object of exhibits.values()) {
@@ -726,112 +679,18 @@ export class GalleryScene {
       );
       item.position.add(target.clone().sub(centre).multiplyScalar(a));
     };
-    if (["sailbot", "voxelcraft", "kichua"].includes(id) && this.attendant) {
-      const actor = this.attendant;
-      actor.visible = true;
-      const smooth = T.MathUtils.smoothstep;
-      const waiting = new T.Vector3(-4.7, 0, 3.7);
-      const pickup = new T.Vector3(base.x + 0.9, 0, base.y < 2 ? 0.85 : 1.1);
-      const foreground = this.presentationTarget(15.5).add(
-        new T.Vector3(0.7, 0, 0),
-      );
-      foreground.y = 0;
-      actor.position.lerpVectors(waiting, pickup, smooth(p, 0, 0.28));
-      if (p > 0.54)
-        actor.position.lerpVectors(pickup, foreground, smooth(p, 0.54, 0.82));
-      actor.scale.setScalar(1.9);
-      const facingCabinet = Math.atan2(
-        pickup.x - waiting.x,
-        pickup.z - waiting.z,
-      );
-      const facingViewer = this.camera
-        ? Math.atan2(
-            this.camera.position.x -
-              this.collection.cabinet.position.x -
-              foreground.x,
-            this.camera.position.z -
-              this.collection.cabinet.position.z -
-              foreground.z,
-          )
-        : 0;
-      actor.rotation.y = T.MathUtils.lerp(
-        facingCabinet,
-        Math.PI,
-        smooth(p, 0.22, 0.28),
-      );
-      if (p > 0.5)
-        actor.rotation.y = T.MathUtils.lerp(
-          Math.PI,
-          facingViewer,
-          smooth(p, 0.5, 0.62),
-        );
-      poseAttendant(actor, p);
-      if (base.y < 2)
-        crouchAttendant(
-          actor,
-          smooth(p, 0.22, 0.34) * (1 - smooth(p, 0.5, 0.64)),
-        );
-      const reachWeight = smooth(p, 0.28, 0.39) * (1 - smooth(p, 0.48, 0.57));
-      reachAttendant(
-        actor,
-        this.collection.cabinet.localToWorld(
-          base.clone().add(new T.Vector3(0, 0.15, 0.1)),
-        ),
-        reachWeight,
-      );
-      if (p > 0.65) {
-        const release = smooth(p, 0.68, 0.84);
-        actor.userData.arms[1].rotation.x = -0.4 - release * 1.1;
-        actor.userData.elbows[1].rotation.x = -1.2 + release;
-      }
-      actor.updateWorldMatrix(true, true);
-      const hand = this.collection.cabinet.worldToLocal(
-        actor.userData.hand.getWorldPosition(new T.Vector3()),
-      );
-      const arrival =
-        id === "kichua" ? target.clone().add(new T.Vector3(-12, 6, 0)) : base;
-      item.position.copy(arrival);
-      if (id === "kichua") {
-        item.position.lerpVectors(arrival, base, smooth(p, 0, 0.28));
-        parts.wings.forEach((wing, i) => {
-          wing.rotation.z =
-            (i ? -1 : 1) * Math.sin(p * 85) * (p < 0.28 ? 0.8 : 0.05);
-        });
-      }
-      if (p >= 0.39)
-        item.position.lerpVectors(base, hand, smooth(p, 0.39, 0.48));
-      item.visible = p < 0.48;
-      if (id === "voxelcraft") {
-        item.scale.multiplyScalar(1 + Math.sin(p * 45) * 0.08);
-        actor.userData.arms[0].rotation.x =
-          -T.MathUtils.smoothstep(p, 0.18, 0.29) * 1.45;
-        actor.userData.arms[0].rotation.z = -0.25;
-        item.visible = p < 0.4;
-        this.particles.material = palette.black;
-        if (p >= 0.28 && p < 0.4)
-          this.animateParticles(item, (p - 0.28) / 0.12);
-        else this.particles.visible = false;
-        this.onFrame?.({
-          effect: p > 0.28 && p < 0.4 ? "tnt-white" : null,
-          strength:
-            p > 0.28 && p < 0.4 ? Math.sin(((p - 0.28) / 0.12) * Math.PI) : 0,
-        });
-      }
-      if (p >= 0.76) {
-        const flight = smooth(p, 0.76, 1);
-        const gift = actor.userData.gift;
-        const destination = this.camera.position.clone();
-        const towardViewer = destination
-          .clone()
-          .sub(hand.clone().applyMatrix4(this.collection.cabinet.matrixWorld))
-          .normalize();
-        destination.addScaledVector(towardViewer, -2.8);
-        const localDestination = actor.userData.hand.worldToLocal(destination);
-        gift.position.copy(localDestination).multiplyScalar(flight);
-        gift.position.y += Math.sin(flight * Math.PI) * 1.1;
-        gift.rotation.x += Math.sin(flight * Math.PI) * 0.7;
-        actor.userData.stage = flight < 1 ? "throwing" : "caught";
-      }
+    if (id === "voxelcraft") {
+      item.scale.multiplyScalar(1 + Math.sin(p * 45) * 0.08);
+      item.visible = p < 0.4;
+      this.particles.material = palette.black;
+      if (p >= 0.28 && p < 0.4)
+        this.animateParticles(item, (p - 0.28) / 0.12);
+      else this.particles.visible = false;
+      this.onFrame?.({
+        effect: p > 0.28 && p < 0.4 ? "tnt-white" : null,
+        strength:
+          p > 0.28 && p < 0.4 ? Math.sin(((p - 0.28) / 0.12) * Math.PI) : 0,
+      });
       return;
     }
     switch (id) {
@@ -1041,13 +900,9 @@ export class GalleryScene {
     );
     this.roofControls.visible = this.entryProgress < 0.55;
     this.pedimentName.visible = this.roofControls.visible;
-    this.wallIndex.visible =
-      this.entryProgress > 0.99 && this.view === "cabinet";
-    this.wallIndex.element.hidden = !this.wallIndex.visible || !!this.space;
-    this.wallHeading.visible = this.wallIndex.visible && !this.mobile;
     this.roadSign.visible = this.entryProgress < 0.2;
     this.futureBoard.visible =
-      this.entryProgress > 0.99 && this.view === "presentation";
+      this.entryProgress > 0.99 && !this.active;
     if (this.entryProgress <= 0.9 && this.mirror.userData.stats.baked)
       this.mirror.userData.release();
     this.mirror.userData.frame.visible = this.entryProgress > 0.9;
@@ -1211,8 +1066,6 @@ export class GalleryScene {
     this.collection.cabinet.visible = !this.space;
     this.room.visible = !this.space;
     if (this.space) {
-      this.wallIndex.visible = false;
-      this.wallHeading.visible = false;
       this.roadSign.visible = false;
       this.futureBoard.visible = false;
       this.projector.visible = false;

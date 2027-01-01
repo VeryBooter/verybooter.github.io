@@ -3,7 +3,7 @@ async function ready(page, route='/#room/cabinet') {
   await page.goto(route); await page.waitForFunction(()=>window.galleryDiagnostics?.().webgl);
 }
 async function index(page) {
-  await page.locator('#room-navigation a[href="#gallery"]').click();
+  await page.locator('#roof-about').click();
   await page.locator('#open-project-index').click();
   await expect(page.locator('#text-index')).toBeVisible();
 }
@@ -18,7 +18,7 @@ test('text index, project dossier, Back, and keyboard focus remain available', a
   await expect(page.locator('#project-dossier dd')).toHaveCount(5);
   await page.goBack();
   await expect(page.locator('#project-dialog')).toBeHidden();
-  await expect(page.locator('#room-navigation a[href="#gallery"]')).toBeFocused();
+  await expect(page.locator('#roof-about')).toBeFocused();
   expect(errors).toEqual([]);
 });
 test('public VoxelCraft avoids unsolicited loopback access',async({page})=>{

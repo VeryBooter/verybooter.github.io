@@ -98,7 +98,6 @@ test("all twelve animation paths run through their timeline and reset transforms
   engine.camera = new T.PerspectiveCamera();
   engine.camera.position.set(0, 4.9, -14);
   engine.collection = buildCabinet(engine.scene, projects);
-  engine.setAttendant("roman");
   engine.particles = new T.InstancedMesh(
     new T.BoxGeometry(),
     new T.MeshBasicMaterial(),
@@ -161,13 +160,12 @@ test("camera crosses the open entrance before turning toward the interior shelf"
   }
 });
 
-test("The attendant interrupts the TNT flash and exhaust follows the rocket nozzle", () => {
+test("TNT flash ends and exhaust follows the rocket nozzle", () => {
   const engine = Object.create(GalleryScene.prototype);
   engine.scene = new T.Scene();
   engine.camera = new T.PerspectiveCamera();
   engine.camera.position.set(0, 4.9, -14);
   engine.collection = buildCabinet(engine.scene, projects);
-  engine.setAttendant("roman");
   engine.particles = new T.InstancedMesh(
     new T.BoxGeometry(),
     new T.MeshBasicMaterial(),
@@ -190,9 +188,6 @@ test("The attendant interrupts the TNT flash and exhaust follows the rocket nozz
   engine.animate(engine.active.start + 0.5 * 3800);
   assert.equal(frame.effect, null);
   assert.equal(engine.collection.exhibits.get("voxelcraft").visible, false);
-  assert.ok(engine.attendant.userData.arms[0].rotation.x < -1);
-  engine.animate(engine.active.start + 0.8 * 3800);
-  assert.equal(engine.attendant.userData.gift.visible, true);
   engine.select("rocket");
   engine.animate(engine.active.start + 1125);
   assert.ok(engine.smoke.visible);
@@ -209,7 +204,6 @@ test("MIPS blueprint scan precedes wall assembly, chip insertion, and final roof
   engine.camera = new T.PerspectiveCamera();
   engine.camera.position.set(0, 4.9, -14);
   engine.collection = buildCabinet(engine.scene, projects);
-  engine.setAttendant("roman");
   engine.particles = new T.InstancedMesh(
     new T.BoxGeometry(),
     new T.MeshBasicMaterial(),

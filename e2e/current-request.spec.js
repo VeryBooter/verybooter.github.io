@@ -19,7 +19,7 @@ test("both physical cabinet knobs toggle doors and the boat enters SailBot hall"
   await expect(page.locator("#project-dialog")).not.toBeVisible();
 });
 
-test("character handoff finishes at 2500 ms and the computer unloads on close", async ({ page }) => {
+test("VoxelCraft transition finishes at 2500 ms and the computer unloads on close", async ({ page }) => {
   await page.goto("/#room/cabinet");
   await page.waitForFunction(() => window.galleryDiagnostics?.().webgl);
   await page.clock.install();

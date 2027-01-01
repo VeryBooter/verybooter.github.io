@@ -10,11 +10,9 @@ import { GalleryController } from "./controller.js";
 import { safeRead, safeWrite, readPreferences } from "./preferences.js";
 
 import { mapTerrain, mapLandmark } from "./map-art.js";
-import { enablePanelDrag } from "./panel-drag.js";
 const $ = (selector) => document.querySelector(selector);
-enablePanelDrag($(".collection-index"), $(".collection-index"));
 const topNavigation = $("#room-navigation");
-topNavigation.prepend($("#roof-about"), document.querySelector('.nav-pair a[href="#gallery"]'));
+topNavigation.prepend($("#roof-about"));
 topNavigation.append($("#sky-phase"));
 const layoutButton = document.createElement("button");
 layoutButton.id = "open-sailbot-layout";
@@ -24,12 +22,9 @@ topNavigation.insertBefore(layoutButton, $("#sky-phase"));
 layoutButton.addEventListener("click", () => $("#sailbot-layout").showModal());
 topNavigation.append($("#render-controls"));
 $("#roof-about").textContent = "General Info ▾";
-document.querySelector('#room-navigation a[href="#gallery"]').innerHTML = 'Gallery ▾<span class="nav-count" hidden></span>';
 function toggleNavigationMenu(id, trigger) {
   const menu = $(id);
   const wasOpen = menu.open;
-  for (const other of document.querySelectorAll("#general-info, #gallery-menu"))
-    other.close();
   if (wasOpen) return;
   const bounds = trigger.getBoundingClientRect();
   menu.style.left = Math.min(bounds.left, innerWidth - 290) + "px";
@@ -37,9 +32,8 @@ function toggleNavigationMenu(id, trigger) {
   menu.show();
 }
 document.addEventListener("click", (event) => {
-  if (event.target.closest("#general-info, #gallery-menu, #roof-about, #room-navigation a")) return;
+  if (event.target.closest("#general-info, #roof-about, #room-navigation a")) return;
   $("#general-info").close();
-  $("#gallery-menu").close();
 });
 const collection = location.pathname.startsWith("/personal-website")
   ? "personal"
@@ -92,11 +86,6 @@ let cabinetOpen = false;
 let fallback = false;
 let directStory = false;
 let actionTimer;
-let attendant = ["roman", "butler", "fox"].includes(
-  safeRead(local, "gallery.attendant"),
-)
-  ? safeRead(local, "gallery.attendant")
-  : "roman";
 const controller = new GalleryController({
   onChange(state, id) {
     document.body.dataset.state = state;
@@ -138,7 +127,7 @@ const controller = new GalleryController({
       if (previousFocus?.isConnected) {
         const parentDialog = previousFocus.closest("dialog");
         const target = parentDialog && !parentDialog.open
-          ? document.querySelector('#room-navigation a[href="#gallery"]')
+          ? $("#roof-about")
           : previousFocus;
         target.focus({ preventScroll: true });
         // Hash history traversal can reset focus after popstate listeners return.
@@ -186,7 +175,7 @@ for (const project of projects) {
 }
 function openTextIndex(event) {
   event?.preventDefault();
-  $("#gallery-menu").close();
+  $("#general-info").close();
   if (!$("#text-index").open) $("#text-index").showModal();
 }
 $("#open-project-index").addEventListener("click", openTextIndex);
@@ -213,11 +202,6 @@ function showLabel(id) {
     label.textContent = `${getProject(id).number} / ${getProject(id).title}`;
 }
 function openStory(project) {
-  dialog.dataset.presentation = ["voxelcraft", "sailbot", "kichua"].includes(
-    project.id,
-  )
-    ? attendant
-    : "standard";
   $("#exhibit-actions").hidden = true;
   scene?.reset();
   renderDetail(project);
@@ -273,26 +257,6 @@ $("#game-buttons")
       pressGameButton(Number(button.dataset.button)),
     ),
   );
-for (const button of document.querySelectorAll("[data-attendant]")) {
-  button.setAttribute(
-    "aria-pressed",
-    String(button.dataset.attendant === attendant),
-  );
-  button.addEventListener("click", () => {
-    if (["transition", "detail"].includes(controller.state)) closeProject();
-    attendant = button.dataset.attendant;
-    safeWrite(local, "gallery.attendant", attendant);
-    scene?.setAttendant(attendant);
-    document
-      .querySelectorAll("[data-attendant]")
-      .forEach((option) =>
-        option.setAttribute(
-          "aria-pressed",
-          String(option.dataset.attendant === attendant),
-        ),
-      );
-  });
-}
 let disposeComputer;
 function removeComputer() {
   disposeComputer?.();
@@ -562,7 +526,7 @@ function arriveInside() {
     document.body.dataset.location = "interior";
   }
   controller.change("gallery");
-  document.querySelector('[data-attendant][aria-pressed="true"]').focus({ preventScroll: true });
+  $("#scene").focus({ preventScroll: true });
 }
 function enterGallery() {
   setLocationProgress(1);
@@ -574,7 +538,6 @@ $("#enter-room").addEventListener("click", enterGallery);
 function changeRoomView(view) {
   layoutButton.hidden = true;
   $("#render-controls").hidden = true;
-  $("#gallery-menu").close();
   $("#film-video").pause();
   scene?.openSpace("cabinet");
   $("#space-panel").hidden = true;
@@ -621,7 +584,6 @@ $("#visit-courtyard").addEventListener("click", () => {
   scene?.setProgress(0);
 });
 $("#open-map").addEventListener("click", () => $("#house-map").showModal());
-$("#view-portrait").addEventListener("click", () => changeRoomView("portrait"));
 $("#close-map").addEventListener("click", () => $("#house-map").close());
 for (const window of document.querySelectorAll("dialog")) {
   window.addEventListener("click", (event) => {
@@ -633,12 +595,12 @@ for (const window of document.querySelectorAll("dialog")) {
   });
 }
 document.addEventListener("pointerdown", (event) => {
-  for (const menu of document.querySelectorAll("#general-info[open], #gallery-menu[open]"))
+  for (const menu of document.querySelectorAll("#general-info[open]"))
     if (!menu.contains(event.target) && !event.target.closest("#room-navigation")) menu.close();
   if (!$("#atmosphere").contains(event.target) && !event.target.closest(".settings-toggle"))
     $("#atmosphere").classList.remove("open");
   if (!$("#exhibit-actions").hidden &&
-      !event.target.closest("#exhibit-actions, #project-dialog, .collection-index, #room-navigation"))
+      !event.target.closest("#exhibit-actions, #project-dialog, #room-navigation"))
     closeProject();
   if (!$("#space-panel").hidden &&
       !event.target.closest("#space-panel, #room-navigation, #house-map"))
@@ -765,11 +727,6 @@ for (const key of document.querySelectorAll("[data-note]"))
     oscillator.stop(audioContext.currentTime + 0.52);
   });
 
-for (const link of document.querySelectorAll('a[href="#gallery"]'))
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    toggleNavigationMenu("#gallery-menu", event.currentTarget);
-  });
 $("#close-atmosphere").addEventListener("click", () => {
   $("#atmosphere").classList.remove("open");
   $(".settings-toggle").setAttribute("aria-expanded", "false");
@@ -799,7 +756,6 @@ function setEntranceInert(inert) {
     $("#roof-controls"),
     $("#enter-room"),
     $("#atmosphere"),
-    $(".collection-index"),
     $("main"),
   ])
     target.inert = inert;
@@ -857,7 +813,6 @@ function handleFailure(message) {
   $("#doors").hidden = true;
   if (controller.state === "transition") controller.finish();
 }
-$(".nav-count").textContent = projects.length;
 $("#collection-range").textContent = `01 — ${projects.length}`;
 applyPreferences();
 $("#year").textContent = new Date().getFullYear();
@@ -901,7 +856,6 @@ try {
       overlay.style.setProperty("--effect", Math.max(0, strength));
     },
   });
-  scene.setAttendant(attendant);
   scene.renderer.compile(scene.scene, scene.camera);
   scene.setPreferences(preferences);
   if (initialProject) scene.snapInside();
@@ -974,21 +928,6 @@ window.galleryDiagnostics = () => ({
       }
     : null,
   vectorDrawing: scene?.vectorArtworkLoaded || false,
-  attendant: scene?.attendant
-    ? {
-        kind: scene.attendant.userData.kind,
-        stage: scene.attendant.userData.stage,
-        position: scene.attendant.position.toArray(),
-        giftVisible: scene.attendant.userData.gift.visible,
-        giftDistance: scene.attendant.userData.gift
-          .getWorldPosition(scene.camera.position.clone())
-          .distanceTo(scene.camera.position),
-        knees: scene.attendant.userData.legs.map((leg) => leg.knee.rotation.x),
-        elbows: scene.attendant.userData.elbows.map(
-          (elbow) => elbow.rotation.x,
-        ),
-      }
-    : null,
   rendering: scene ? { ...scene.monitor.snapshot(), architecture: scene.spaceRoots.get(scene.space)?.userData.architecture ?? null } : null,
   mirror: scene?.activeMirror
     ? (() => {
@@ -1019,13 +958,6 @@ window.galleryDiagnostics = () => ({
         arrow: scene.collection.exhibits
           .get("hackathon")
           .userData.parts.arrow.position.toArray(),
-      }
-    : null,
-  wallIndex: scene
-    ? {
-        attached: scene.wallIndex.isCSS3DObject,
-        position: scene.wallIndex.position.toArray(),
-        visible: scene.wallIndex.visible,
       }
     : null,
   sunlight: scene

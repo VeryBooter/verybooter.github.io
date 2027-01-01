@@ -41,7 +41,7 @@ export function createRoomWalk(canvas, enabled, bounds = [-10.8, 10.8, -7.2, 10.
       const length = Math.hypot(forward, right) || 1;
       forward /= length;
       right /= length;
-      const step = Math.min(delta, 0.05) * 7;
+      const step = Math.min(delta, 0.05) * 10;
       const dx = (right * Math.cos(position.yaw) - forward * Math.sin(position.yaw)) * step;
       const dz = (-forward * Math.cos(position.yaw) - right * Math.sin(position.yaw)) * step;
       const clearAt = (x, z) => !obstacles.some(([left, rightEdge, back, front]) =>

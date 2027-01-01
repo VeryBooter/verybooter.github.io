@@ -65,7 +65,7 @@ test("house map reaches every room, opens furniture, and enters Benedum before S
   expect(errors).toEqual([]);
 });
 
-test("mobile map and opposite-wall projector stay reachable after resize", async ({
+test("mobile map and entry-wall projector stay reachable after resize", async ({
   page,
 }) => {
   await page.goto("/");
@@ -76,7 +76,7 @@ test("mobile map and opposite-wall projector stay reachable after resize", async
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.locator('button[data-room-view="presentation"]').click();
+    await page.goto("/#room/cabinet");
     await page.waitForTimeout(700);
     await page.locator("#slide-next").click();
     const box = await page.locator("#future-board").boundingBox();

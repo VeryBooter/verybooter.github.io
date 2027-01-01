@@ -52,28 +52,21 @@ for (const [name, width, height] of [
     expect(await page.evaluate(() => galleryDiagnostics().objects)).toBe(
       projects.length,
     );
-    const index = await page.locator(".collection-index").boundingBox();
-    expect(index.x).toBeGreaterThanOrEqual(0);
-    expect(index.x + index.width).toBeLessThanOrEqual(width);
     await capture(page, `${name}-auto-open`);
     await page.locator('[data-project="sailbot"]').click();
     await expect.poll(() => page.evaluate(() => galleryDiagnostics().space)).toBe("sailbot");
     await page.goto("/#room/cabinet");
     await page.waitForFunction(() => window.galleryDiagnostics?.().webgl);
-    await page.locator('button[data-room-view="presentation"]').click();
-    await expect
-      .poll(() => page.evaluate(() => galleryDiagnostics().view))
-      .toBe("presentation");
     await page.waitForTimeout(700);
     const screen = await page.locator("#future-board").boundingBox();
     expect(screen.x).toBeGreaterThanOrEqual(0);
     expect(screen.x + screen.width).toBeLessThanOrEqual(width);
     expect(
       await page.evaluate(() => galleryDiagnostics().projectionPosition[2]),
-    ).toBeGreaterThan(-6);
+    ).toBeLessThan(-32);
     await page.locator("#slide-next").click();
     await expect(page.locator("#slide-count")).toHaveText("2 / 2");
-    await capture(page, `${name}-opposite-wall`);
+    await capture(page, `${name}-entry-wall`);
     await page.locator('button[data-room-view="bulletin"]').click();
     await page.waitForTimeout(700);
     expect(
@@ -227,45 +220,6 @@ test("fast MIPS sequence preserves scan, walls, chip, and roof order", async ({
   expect(await page.evaluate(() => galleryDiagnostics().houseStage)).toBe(
     "complete",
   );
-});
-
-test("running attendants retrieve and toss each story toward the viewer", async ({
-  page,
-}) => {
-  test.setTimeout(120000);
-  await page.clock.install();
-  await ready(page);
-  await pause(page);
-  for (const kind of ["roman", "butler", "fox"]) {
-    await page.locator(`[data-attendant="${kind}"]`).click();
-    await page.locator('[data-project="sailbot"]').click();
-    await page.clock.fastForward(100);
-    expect(
-      await page.evaluate(() => galleryDiagnostics().attendant.stage),
-    ).toBe("running-to-cabinet");
-    await page.clock.fastForward(200);
-    expect(
-      await page.evaluate(() => galleryDiagnostics().attendant.stage),
-    ).toBe("reaching");
-    await page.clock.fastForward(310);
-    expect(
-      await page.evaluate(() => galleryDiagnostics().attendant.stage),
-    ).toBe("throwing");
-    const before = await page.evaluate(
-      () => galleryDiagnostics().attendant.giftDistance,
-    );
-    await page.clock.fastForward(110);
-    expect(
-      await page.evaluate(() => galleryDiagnostics().attendant.giftDistance),
-    ).toBeLessThan(before);
-    await capture(page, `${kind}-toss`);
-    await page.clock.fastForward(31);
-    await expect(page.locator("#project-dialog")).toHaveAttribute(
-      "data-presentation",
-      kind,
-    );
-    await page.locator("#close-detail").click();
-  }
 });
 
 test("archer releases the arrow, quiet exhibits avoid windows, and vector drawing stays accessible", async ({
